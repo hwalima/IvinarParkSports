@@ -8,21 +8,21 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property int $meet_id
+ * @property int $event_id
  * @property string $name
  * @property Carbon $starts_at
  * @property Carbon $ends_at
  */
-class MeetSession extends Model
+class EventSession extends Model
 {
     protected $fillable = ['name', 'starts_at', 'ends_at'];
 
     /**
-     * @return BelongsTo<Meet, $this>
+     * @return BelongsTo<Event, $this>
      */
-    public function meet(): BelongsTo
+    public function event(): BelongsTo
     {
-        return $this->belongsTo(Meet::class);
+        return $this->belongsTo(Event::class);
     }
 
     protected function casts(): array

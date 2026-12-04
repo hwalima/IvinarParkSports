@@ -1,11 +1,12 @@
-# Ivinar Park Sports Arena — Athletics Meet Management System
+# Ivinar Park Sports Arena — Venue and Event Management System
 
-**Technical Blueprint v1.2**
+**Technical Blueprint v1.3**
 Codename: **ARENA**
 Owner: Ivinar Park Academy (Trukumb Holdings) · Prepared: 29 November 2026
-Status: Build guide for the 2027 NASH District, Provincial and National Athletics Competitions
+Status: Build guide for the 2027 NASH District, Provincial and National Athletics Competitions, and for every other kind of event the arena hosts afterwards
 Revision 1.1: outdoor LED media screen, 3 × Starlink multi-WAN internet, professional event cameras (phone for development only)
 Revision 1.2 (4 December 2026): photo-finish frame-scrub view with finish-line overlay, AWAITING_PHOTO_FINISH unit state, recording retention rules, why footage is stored server-side; stack updated to Laravel 13 as built
+Revision 1.3 (4 December 2026): ARENA becomes a **multi-event platform**. The core record is an **Event** with a _kind_ (athletics meet, football tournament, venue hire, ticketed show, general); athletics is the first module, not the whole system (§1.3). New modules for venue hire and bookings (§7.17), ticketing (§7.18) and football (§7.19); data model, roles, delivery plan and decisions updated to match
 
 ---
 
@@ -38,6 +39,8 @@ For these events the venue is branded **Ivinar Park Sports Arena**. IPA is also 
 
 This separation is a design rule, not just a label (see §7.14 Integrity and §14). A host school whose athletes win must be able to show that no IPA staff member could change a result without leaving a trace.
 
+The NASH meets come first, but they are not the only use. After them the arena will host **football competitions**, be **hired out** for meetings, church gatherings and functions, and run **ticketed shows** such as concerts. ARENA is therefore built as one platform for every event at the venue, with athletics as its first module (§1.3).
+
 ### 1.1 What the system must do
 
 1. Run many athletics events **at the same time**: a triple jump flight being scored while a 100 m heat is timed, a high jump running in parallel, and the call room checking in the next race.
@@ -49,12 +52,43 @@ This separation is a design rule, not just a label (see §7.14 Integrity and §1
 7. Show **sponsor branding** in a controlled, measurable way, e.g. _"Results brought to you by CBZ"_, and report impressions back to the sponsor.
 8. Use the arena-wide **Starlink internet** for live broadcast and public results, while still working if the internet drops.
 9. Be **mobile-first** and **very fast**.
+10. Serve **other kinds of event** at the same venue (football, venue hire, ticketed shows) with the same gates, screens, accreditation, sponsors and reports, without forking the code (§1.3).
 
 ### 1.2 Out of scope for v1
 
 - Certified fully automatic timing (FAT) hardware. The design leaves a clean upgrade path (§12.5).
 - Accommodation booking (NASH arranges its own accommodation, per the MOU).
 - Full Expo/vendor marketplace (the Events Booklet). A light version is Phase 3 (§17).
+- Football, venue hire and ticketing are **not** needed for the District meet. Phase 1 only lays the shared foundation they need (§1.3, §17).
+
+### 1.3 One platform, many kinds of event
+
+The centre of the data model is an **Event**: anything that happens at the venue, with a start, an end, the spaces it uses and the people it lets in. Each event has a **kind**, and the kind switches on the modules it needs. Everything in the left column is built once and used by every kind.
+
+| Shared platform (every event)                                          | Kind-specific modules                                                                     |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Venue, **spaces** and **bookings** with clash detection                | **Athletics meet:** age groups, disciplines, entries, heats and flights, results, records |
+| Dates, sessions, schedule, status                                      | **Football tournament:** teams, squads, fixtures, groups/knockouts, match events, tables  |
+| Organisations, people, users, roles                                    | **Venue hire:** client, quote, deposit, contract, setup and teardown windows              |
+| Accreditation, signed QR tags, gates, zones, headcount, staff check-in | **Ticketed show:** ticket types, sales, QR tickets, general admission or seating          |
+| LED screen and displays, announcements, sponsors, public portal        | **General:** schedule, spaces, guests and accreditation only                              |
+| Reports, audit log, cloud mirror                                       |                                                                                           |
+
+| Kind                  | Example                               | Modules switched on                                               |
+| --------------------- | ------------------------------------- | ----------------------------------------------------------------- |
+| `athletics_meet`      | NASH Insiza District Athletics 2027   | Athletics, accreditation, gates, screen, sponsors, public results |
+| `football_tournament` | Inter-schools U15 football cup        | Football, accreditation, gates, screen, sponsors, tickets         |
+| `venue_hire`          | Church conference in the hall, 2 days | Bookings, quote and contract, guests, gates                       |
+| `ticketed_show`       | Saturday concert on the main field    | Ticketing, gates and headcount, screen, sponsors                  |
+| `general`             | Board meeting in the VIP lounge       | Schedule and spaces only                                          |
+
+Rules that follow from this:
+
+- **Words.** "Event" always means the whole occasion. An athletics 100 m is a **discipline** in the catalogue and a **programme item** inside a meet. A football game is a **fixture**. "Meet" remains the everyday word for an athletics event.
+- **Gates do not care why you are there.** An athlete's accreditation, a fan's ticket and a hire guest's pass are all signed QR credentials checked by the same gate app (§7.10, §7.18).
+- **Spaces are booked, never assumed.** Every event books the spaces it uses for a time window, so a concert cannot be scheduled on the field during a meet (§7.17).
+- **Screens show what is on.** The LED screen and the public portal pick their layouts by kind: athletics scoreboards, a football score bug and timer, or a show's line-up and sponsor loop.
+- **Settings, not forks.** Age groups, scoring tables and ticket types are configuration on the event. New sports are new modules on the same core, not new apps.
 
 ---
 
@@ -95,6 +129,10 @@ This separation is a design rule, not just a label (see §7.14 Integrity and §1
 | Jury of Appeal                             | Tablet                                     | Rules on protests                                           |
 | Sponsor (e.g. CBZ)                         | Browser                                    | Views sponsor impression reports only                       |
 | Public / Media                             | Phone                                      | Live results, schedule, replays (where allowed)             |
+| Venue Manager                              | Laptop                                     | Spaces, bookings, hire quotes and contracts, venue calendar |
+| Event Organiser (hirer)                    | Phone / laptop                             | Sees and manages **their own** hired event, guests, passes  |
+| Box Office                                 | Phone / tablet                             | Sells and refunds tickets at the gate, cashes up            |
+| Match Official (football)                  | Phone / tablet                             | Records goals, cards and substitutions for one fixture      |
 
 Permissions are assigned **per role and per event**. A field judge assigned to _Girls U17 Triple Jump_ can write to that event only. Roles are managed with `spatie/laravel-permission`, with an extra `event_assignments` table for event-scoped rights.
 
@@ -216,7 +254,10 @@ A single Laravel application, organised by **domain** so modules stay independen
 ```
 app/
   Domain/
-    Meet/            # meets, sessions, venue, schedule
+    Events/          # events of every kind, sessions, schedule, status
+    Venue/           # venue, spaces, bookings, clash detection, hire
+    Ticketing/       # ticket types, orders, payments, QR tickets
+    Football/        # teams, squads, fixtures, match events, standings
     Registry/        # schools, athletes, officials, age groups
     Entries/         # entries, entry limits, imports
     Competition/     # events, rounds, heats/flights, start lists, seeding
@@ -289,12 +330,13 @@ The plan is three Starlink Standard kits feeding one cloud-managed device with m
 
 Each module lists its key features, priority (MUST / SHOULD / COULD), and the main screens.
 
-### 7.1 Meet Setup and Scheduling — MUST
+### 7.1 Event and Meet Setup and Scheduling — MUST
 
-- Create a meet (e.g. _NASH Insiza District Athletics 2027_): level (District / Provincial / National), dates, sessions, venue.
+- Create an **event** of any kind (§1.3). For an athletics meet (e.g. _NASH Insiza District Athletics 2027_): level (District / Provincial / National), dates, sessions, venue.
 - Venue model: **Ivinar Park Sports Arena**, with its facilities: track (**lane count configurable**, 8 or 10), field areas (LJ/TJ runways and pits, HJ fan, shot/discus/javelin sectors), call room, gates and zones.
 - Age groups and gender categories are configurable (e.g. U14, U17, U20 Boys/Girls — confirm NASH's categories), with DOB cut-off rules.
-- Event catalogue: sprints, middle/long distance, hurdles, relays, steeplechase, jumps (LJ, TJ, HJ, PV), throws (SP, DT, JT, HT), combined events (later).
+- **Discipline catalogue** (athletics): sprints, middle/long distance, hurdles, relays, steeplechase, jumps (LJ, TJ, HJ, PV), throws (SP, DT, JT, HT), combined events (later).
+- **Meet programme:** the disciplines a meet runs, per age group and gender, each placed in a session and a space. Entries, heats and start lists hang off programme items.
 - **Timetable builder** with clash detection: same athlete in two events at overlapping times, two events in the same area, or officials double-booked.
 - Copy a meet as a template (District → Provincial → National).
 
@@ -527,6 +569,30 @@ Detailed in §11 and §12. Summary:
 - Sponsor impression reports.
 - Post-event report pack matching the Booklet's Annexure E.
 
+### 7.17 Venue Spaces, Bookings and Hire — MUST (foundation) / SHOULD (hire)
+
+- **Spaces:** every bookable part of the venue: track, field event areas, main football pitch, hall, VIP lounge, stage area, parking, call room, gates. Each has a type, a capacity and whether it can be hired.
+- **Bookings:** an event books one or more spaces for a time window, including setup and teardown time. Two confirmed bookings of the same space cannot overlap; tentative holds show as warnings.
+- **Venue calendar:** month and week views of every booking across spaces, filterable by kind.
+- **Hire (SHOULD):** client details, quote from a rate card (per space, per hour/day, extras such as PA, screen time, chairs, security), deposit and balance, contract PDF, status (enquiry → quoted → confirmed → completed / cancelled).
+- Event Organisers (hirers) can be given a login that sees only their own event: guest lists, passes and the run-sheet.
+
+### 7.18 Ticketing — SHOULD
+
+- **Ticket types per event:** e.g. General, VIP, Student, Early bird; price, quantity, sales window, and which zones each type opens.
+- **Sales:** box office at the gate (cash and mobile money), and online pre-sale once payments are agreed (Paynow / EcoCash, §19).
+- **Tickets are credentials:** each ticket is a signed QR code checked by the same gate app as accreditation (§7.10), with anti-passback and live headcount per zone.
+- **General admission first;** reserved seating (seat maps) is COULD.
+- Refunds, comps (complimentary tickets) and sales reports by type, channel and seller; cash-up per box office shift.
+
+### 7.19 Football — COULD
+
+- **Teams and squads** linked to organisations (schools, clubs), with player registration and age eligibility re-using the athletics age-group rules.
+- **Competition formats:** league, groups then knockout, straight knockout; fixture generator with space and time slots from the venue calendar.
+- **Match centre:** one match official device records goals, cards, substitutions and the match clock (one writer per fixture, §10).
+- **Standings** (points, goal difference, head-to-head as configured), top scorers, discipline report.
+- **LED screen:** score bug with timer, line-ups, goal and card animations, sponsor slots, reusing the scoreboard canvas (§7.8.1).
+
 ---
 
 ## 8. Data model (core tables)
@@ -537,13 +603,16 @@ Simplified. All tables have `id` (BIGINT), `created_at`, `updated_at`. `uuid` co
 
 ```
 venues                (name "Ivinar Park Sports Arena", lane_count, timezone)
-venue_areas           (venue_id, type[track|lj_tj|hj|pv|sp|dt_ht|jt|call_room|gate], name)
-meets                 (venue_id, name, level[district|provincial|national], starts_on, ends_on,
-                       rule_set_id, status)
-meet_sessions         (meet_id, name, starts_at, ends_at)
+events                (venue_id, kind[athletics_meet|football_tournament|venue_hire|ticketed_show|general],
+                       name, starts_on, ends_on, status, level (athletics only), rule_set_id,
+                       settings JSON)   -- "meet" = an event of kind athletics_meet
+event_sessions        (event_id, name, starts_at, ends_at)
+spaces                (venue_id, type, name, capacity, is_bookable)   -- was venue_areas
+space_bookings        (event_id, space_id, starts_at, ends_at, setup_minutes, teardown_minutes,
+                       status[hold|confirmed|cancelled])
 rule_sets             (name, hand_timing_rule, attempts_count, top8_rule, protest_minutes,
                        points_table JSON, wind_limit)
-age_groups            (meet_id, code "U17", gender, dob_from, dob_to)
+age_groups            (event_id, code "U17", gender, dob_from, dob_to)   -- athletics and football
 ```
 
 ### 8.2 People
@@ -561,17 +630,18 @@ devices               (uuid, user_id, type[judge|gate|camera|display|announcer],
 ### 8.3 Competition
 
 ```
-event_definitions     (code "100m"|"TJ"|..., type[track|horizontal|vertical|relay|combined],
-                       wind_required, unit[time|distance|height])
-meet_events           (meet_id, event_definition_id, age_group_id, area_id, name)
-rounds                (meet_event_id, type[heat|semi|final|qualification], order,
+disciplines           (code "100m"|"TJ"|..., type[track|horizontal|vertical|relay|combined],
+                       wind_required, unit[time|distance|height])   -- athletics catalogue
+programme_items       (event_id, discipline_id, age_group_id, event_session_id, space_id,
+                       name, scheduled_at, entry_limit_per_school)
+rounds                (programme_item_id, type[heat|semi|final|qualification], order,
                        qualify_by_place, qualify_by_time)
 units                 (round_id, number, scheduled_at, status, state_changed_at)
                        -- "unit" = a heat (track) or a flight (field)
-entries               (meet_event_id, athlete_id | relay_team_id, seed_mark, status)
+entries               (programme_item_id, athlete_id | relay_team_id, seed_mark, status)
 start_positions       (unit_id, entry_id, lane | order, bib)
-relay_teams           (organisation_id, meet_event_id, name), relay_members(...)
-event_assignments     (unit_id or meet_event_id, user_id, device_id,
+relay_teams           (organisation_id, programme_item_id, name), relay_members(...)
+event_assignments     (unit_id or programme_item_id, user_id, device_id,
                        role[lead_judge|recorder|timekeeper_lane_n|starter|...], is_writer)
 ```
 
@@ -587,9 +657,9 @@ attempts              (uuid, unit_id, start_position_id, round_no, attempt_no,
                        UNIQUE (unit_id, start_position_id, round_no, attempt_no, height, version)
 hand_times            (uuid, unit_id, lane, timekeeper_user_id, watch_no, raw_ms, device_id)
 start_signals         (uuid, unit_id, server_time_ms, source[starter_button|audio], device_id)
-records               (scope[meet|district|provincial|national], event_definition_id,
-                       age_group_code, gender, mark_numeric, athlete_name, set_on, set_at_meet_id)
-team_scores           (meet_id, organisation_id, age_group_id, gender, points, golds, silvers, bronzes)
+records               (scope[meet|district|provincial|national], discipline_id,
+                       age_group_code, gender, mark_numeric, athlete_name, set_on, set_at_event_id)
+team_scores           (event_id, organisation_id, age_group_id, gender, points, golds, silvers, bronzes)
 protests              (unit_id, filed_by, filed_at, reason, status, decision, decided_by)
 ```
 
@@ -603,7 +673,10 @@ access_scans          (uuid, credential_id, gate_id, device_id, direction[in|out
                        decision[allow|deny], reason, scanned_at, synced_at)
 zone_presence         (credential_id, zone, entered_at, exited_at)   -- headcount
 staff_attendance      (user_id, clock_in_at, clock_out_at, role, gate_id)
-tickets               (uuid, meet_id, type, price, payment_ref, sold_by, credential_id)
+ticket_types          (event_id, name, price, quantity, sales_from, sales_to, zones JSON)
+ticket_orders         (uuid, event_id, buyer_name, buyer_phone, channel[box_office|online],
+                       total, payment_method, payment_ref, status, sold_by)
+tickets               (uuid, ticket_order_id, ticket_type_id, credential_id, status)
 ```
 
 ### 8.6 Media, broadcast, announcements, sponsors
@@ -619,10 +692,24 @@ photo_finishes        (unit_id, camera_id, source_path, fps, composite_path,
 photo_finish_reads    (photo_finish_id, lane, frame_index, time_ms, place,
                        source[composite|frame], read_by)
 displays              (device_id, name, layout, settings JSON)
-announcements         (meet_id, priority, text, targets JSON, scheduled_at, sent_at, sent_by)
+announcements         (event_id, priority, text, targets JSON, scheduled_at, sent_at, sent_by)
 sponsors              (organisation_id, assets JSON, category, exclusive)
-sponsor_placements    (sponsor_id, placement, meet_id, share, starts_at, ends_at)
+sponsor_placements    (sponsor_id, placement, event_id, share, starts_at, ends_at)
 sponsor_impressions   (placement_id, display_id, shown_at, duration_ms)   -- high-volume
+```
+
+### 8.7 Venue hire and football (later phases)
+
+```
+hire_agreements       (event_id, client_organisation_id, contact_user_id, quote JSON, total,
+                       deposit_paid, balance_paid, status, contract_path)
+rate_cards            (space_id, unit[hour|half_day|day], price, extras JSON)
+teams                 (event_id, organisation_id, name, age_group_id, colours)
+squad_members         (team_id, person_id, shirt_number, position)
+fixtures              (event_id, stage, group, home_team_id, away_team_id, space_id,
+                       kickoff_at, status, home_score, away_score)
+match_events          (uuid, fixture_id, minute, type[goal|own_goal|yellow|red|sub|period],
+                       team_id, player_id, related_player_id, entered_by, device_id, version)
 ```
 
 `sponsor_impressions` and `access_scans` are high-volume. Write them in batches through Redis and a queue worker, and partition by month if they grow.
@@ -990,7 +1077,7 @@ Today is 29 Nov 2026. The District meet is expected in February 2027 and the fac
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1 (30 Nov) | Repo, Docker stack, auth, roles, brand tokens, CI                                                                                                                               |
 | 2          | Meet setup, venue, age groups, event catalogue, registry                                                                                                                        |
-| 3          | Entries + Excel import, bibs, seeding, heats/lanes, start lists PDF                                                                                                             |
+| 3          | **Multi-event foundation** (events with kinds, spaces, disciplines); meet programme; entries + Excel import, bibs, seeding, heats/lanes, start lists PDF                        |
 | 4          | Field judge pad (horizontal + vertical) with offline outbox; ranking engines + tests                                                                                            |
 | 5          | Starter + timekeeper pads, clock sync, hand-timing rule; referee sign-off; state machine                                                                                        |
 | —          | _Festive break (~24 Dec – 5 Jan): limited work, testing only_                                                                                                                   |
@@ -1006,15 +1093,18 @@ Today is 29 Nov 2026. The District meet is expected in February 2027 and the fac
 - Camera photo-finish lite with composite and judge reading tool, on the high-frame-rate C1 camera.
 - **Produced mode for the LED screen** (vMix/OBS with ARENA browser overlays) and **live stream** to YouTube/Facebook over the dedicated Starlink WAN.
 - Sponsor module with placements, effects and impression reports (bring forward into Phase 1 if CBZ signs early — the badge itself is small).
-- Gun-sound start detection; Paynow ticket payments and SMS/WhatsApp notices (now possible with on-site internet).
+- Gun-sound start detection; SMS/WhatsApp notices (now possible with on-site internet).
+- **Venue bookings and hire** (§7.17): venue calendar, rate cards, quotes, deposits, contracts, hirer logins.
+- **Ticketing** (§7.18): ticket types, box office sales, QR tickets on the existing gate app, then Paynow/EcoCash online sales.
 
 > **Phone-first development:** camera work can start early without blocking Phase 1. Because every camera is just an SRT/WHIP source, the ingest, recording, replay and photo-finish code is built and tested against your phone, and only the source URLs and frame rates change when the professional cameras arrive. Plan **one full day with the real cameras and encoders** at the venue before the Provincial meet.
 
 ### Phase 3 — National meet and beyond (COULD)
 
 - Expo light: exhibitor and community vendor registration and stand allocation (Booklet §8).
-- Online pre-sale of spectator tickets.
-- Certified FAT import (FinishLynx `.lif`), combined events, NAPH (primary schools) meets, football tournaments.
+- **Football** (§7.19): teams, fixtures, match centre, standings, LED score bug.
+- Reserved seating with seat maps for shows.
+- Certified FAT import (FinishLynx `.lif`), combined events, NAPH (primary schools) meets.
 
 ### Team (suggested)
 
@@ -1062,6 +1152,11 @@ Today is 29 Nov 2026. The District meet is expected in February 2027 and the fac
 10. **Multi-WAN device model** (confirm it is a gateway/router, not only a switch) and whether bonding is wanted for the live stream.
 11. **Professional camera models** and their maximum frame rate (decides photo-finish precision), plus encoder or capture-card choice.
 12. Who will operate the production layer (vMix/OBS) and the live stream, and whether NASH and schools consent to streaming.
+13. **Spaces list:** which parts of the venue can be hired (pitch, hall, VIP lounge, stage, parking), their capacities, and the hire rate card.
+14. **Payments:** which provider (e.g. Paynow, EcoCash) for ticket and hire payments, and whether the public can buy tickets online.
+15. **Seating:** general admission only, or reserved seats for some shows.
+16. **Football formats** IPA expects to host (league, groups + knockout, cup) and the rules for standings.
+17. Whether venue-hire clients get their own login to manage guests and passes.
 
 ---
 
@@ -1069,6 +1164,11 @@ Today is 29 Nov 2026. The District meet is expected in February 2027 and the fac
 
 | Term                  | Meaning                                                                                                     |
 | --------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Event                 | Anything that happens at the venue (meet, tournament, hire, show), with a kind that switches on modules     |
+| Kind                  | The type of event: `athletics_meet`, `football_tournament`, `venue_hire`, `ticketed_show`, `general`        |
+| Discipline            | An athletics event in the catalogue, e.g. 100 m or triple jump                                              |
+| Programme item        | A discipline run at a meet for one age group and gender, e.g. Girls U17 100 m                               |
+| Space                 | A bookable part of the venue: track, pitch, hall, lounge, field event area, gate                            |
 | Unit                  | A single heat (track) or flight (field)                                                                     |
 | Count-back            | Tie-break for high jump/pole vault based on failures                                                        |
 | FAT                   | Fully Automatic Timing — certified electronic timing started by the gun and read from a photo-finish camera |

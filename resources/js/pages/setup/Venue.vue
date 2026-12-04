@@ -1,33 +1,49 @@
 <script setup lang="ts">
-import { Form, Head } from '@inertiajs/vue3';
+import { Form, Head, Link } from '@inertiajs/vue3';
 import {
+    Armchair,
+    CalendarClock,
+    CarFront,
     DoorOpen,
     Flag,
+    Goal,
+    LandPlot,
     MapPinned,
+    MicVocal,
     Pencil,
     Plus,
     Save,
+    Theater,
     Trash2,
+    UsersRound,
+    Warehouse,
 } from '@lucide/vue';
+import type { Component } from 'vue';
 import { computed, ref } from 'vue';
 import ConfirmDialog from '@/components/arena/ConfirmDialog.vue';
+import EmptyState from '@/components/arena/EmptyState.vue';
 import FormDialog from '@/components/arena/FormDialog.vue';
 import FormField from '@/components/arena/FormField.vue';
 import NativeSelect from '@/components/arena/NativeSelect.vue';
 import PageHeader from '@/components/arena/PageHeader.vue';
+import SegmentedControl from '@/components/arena/SegmentedControl.vue';
 import SwitchField from '@/components/arena/SwitchField.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
+import { eventKindStyle } from '@/lib/eventKinds';
+import { formatDate, formatTime } from '@/lib/format';
+import { show as eventShow } from '@/routes/events';
 import { show, update } from '@/routes/setup/venue';
-import * as areaRoutes from '@/routes/setup/venue/areas';
-import type { Option, Venue, VenueArea } from '@/types/arena';
+import * as spaceRoutes from '@/routes/setup/venue/spaces';
+import type { Option, Space, Venue, VenueBooking } from '@/types/arena';
 import type { RouteDefinition } from '@/wayfinder';
 
 const props = defineProps<{
     venue: Venue;
-    areas: VenueArea[];
-    areaTypes: Option[];
+    spaces: Space[];
+    spaceTypes: Option[];
+    upcoming: VenueBooking[];
 }>();
 
 defineOptions({
@@ -44,20 +60,68 @@ const laneList = computed(() =>
     ),
 );
 
-const areaOpen = ref(false);
-const areaKey = ref(0);
-const editingArea = ref<VenueArea | null>(null);
+/* ---------- spaces ---------- */
+const competitionTypes = ['track', 'lj_tj', 'hj', 'pv', 'sp', 'dt_ht', 'jt'];
 
-function openArea(area: VenueArea | null): void {
-    editingArea.value = area;
-    areaKey.value++;
-    areaOpen.value = true;
+const spaceIcons: Record<string, Component> = {
+    pitch: Goal,
+    field: LandPlot,
+    hall: Warehouse,
+    lounge: Armchair,
+    stage: MicVocal,
+    stand: Theater,
+    parking: CarFront,
+    call_room: DoorOpen,
+    gate: DoorOpen,
+};
+
+function spaceIcon(type: string): Component {
+    return competitionTypes.includes(type)
+        ? MapPinned
+        : (spaceIcons[type] ?? MapPinned);
 }
 
-const areaForm = computed(() =>
-    editingArea.value
-        ? areaRoutes.update.form([props.venue.id, editingArea.value.id])
-        : areaRoutes.store.form(props.venue.id),
+const group = ref<'all' | 'athletics' | 'other'>('all');
+const groupTabs = computed(() => [
+    { value: 'all' as const, label: 'All', count: props.spaces.length },
+    {
+        value: 'athletics' as const,
+        label: 'Athletics',
+        count: props.spaces.filter((s) => competitionTypes.includes(s.type))
+            .length,
+    },
+    {
+        value: 'other' as const,
+        label: 'Pitch, halls & more',
+        count: props.spaces.filter((s) => !competitionTypes.includes(s.type))
+            .length,
+    },
+]);
+
+const visibleSpaces = computed(() =>
+    props.spaces.filter((s) =>
+        group.value === 'all'
+            ? true
+            : group.value === 'athletics'
+              ? competitionTypes.includes(s.type)
+              : !competitionTypes.includes(s.type),
+    ),
+);
+
+const spaceOpen = ref(false);
+const spaceKey = ref(0);
+const editingSpace = ref<Space | null>(null);
+
+function openSpace(space: Space | null): void {
+    editingSpace.value = space;
+    spaceKey.value++;
+    spaceOpen.value = true;
+}
+
+const spaceForm = computed(() =>
+    editingSpace.value
+        ? spaceRoutes.update.form([props.venue.id, editingSpace.value.id])
+        : spaceRoutes.store.form(props.venue.id),
 );
 
 const confirmOpen = ref(false);
@@ -66,15 +130,25 @@ const deleting = ref<{
     action: RouteDefinition<'delete'>;
 } | null>(null);
 
-function askDelete(area: VenueArea): void {
+function askDelete(space: Space): void {
     deleting.value = {
-        name: area.name,
-        action: areaRoutes.destroy([props.venue.id, area.id]),
+        name: space.name,
+        action: spaceRoutes.destroy([props.venue.id, space.id]),
     };
     confirmOpen.value = true;
 }
 
-const competitionTypes = ['track', 'lj_tj', 'hj', 'pv', 'sp', 'dt_ht', 'jt'];
+/* ---------- coming up ---------- */
+const upcomingByDay = computed(() => {
+    const days = new Map<string, VenueBooking[]>();
+
+    for (const booking of props.upcoming) {
+        const day = booking.starts_at.slice(0, 10);
+        days.set(day, [...(days.get(day) ?? []), booking]);
+    }
+
+    return [...days.entries()];
+});
 </script>
 
 <template>
@@ -82,9 +156,9 @@ const competitionTypes = ['track', 'lj_tj', 'hj', 'pv', 'sp', 'dt_ht', 'jt'];
 
     <div class="flex flex-col gap-6 p-4 md:p-6">
         <PageHeader
-            eyebrow="Meet setup"
+            eyebrow="Events & venue"
             :title="venue.name"
-            description="The stadium and its competition areas. Officials and devices are later assigned to these areas."
+            description="The stadium and every space in it that an event can book: the track, field areas, the pitch, halls, stands and parking."
         />
 
         <div class="grid gap-6 lg:grid-cols-5">
@@ -214,7 +288,7 @@ const competitionTypes = ['track', 'lj_tj', 'hj', 'pv', 'sp', 'dt_ht', 'jt'];
                     </h2>
                     <span class="text-sm text-white/60 tabular">
                         {{ laneList.length }} lanes ·
-                        {{ venue.meets_count }} meets
+                        {{ venue.events_count }} events
                     </span>
                 </div>
                 <div
@@ -252,146 +326,285 @@ const competitionTypes = ['track', 'lj_tj', 'hj', 'pv', 'sp', 'dt_ht', 'jt'];
             </div>
         </div>
 
-        <!-- Areas -->
-        <section class="animate-rise [--i:3]">
-            <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
-                <div>
-                    <h2
-                        class="font-display text-2xl font-bold tracking-wide uppercase"
-                    >
-                        Areas
-                    </h2>
-                    <p class="text-sm text-muted-foreground">
-                        Where events happen and where people gather.
-                    </p>
-                </div>
-                <Button @click="openArea(null)"
-                    ><Plus class="size-4" /> Add area</Button
-                >
-            </div>
-
-            <TransitionGroup
-                tag="div"
-                class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
-                move-class="transition duration-500"
-                enter-active-class="transition duration-500"
-                enter-from-class="opacity-0 scale-95"
-                leave-active-class="transition duration-200 absolute"
-                leave-to-class="opacity-0 scale-95"
-            >
+        <div class="grid gap-6 xl:grid-cols-[1fr_22rem]">
+            <!-- Spaces -->
+            <section class="animate-rise [--i:3]">
                 <div
-                    v-for="(area, i) in areas"
-                    :key="area.id"
-                    class="group flex card-lift animate-rise items-center gap-3 rounded-xl border bg-card p-3"
-                    :class="{ 'opacity-60': !area.is_active }"
-                    :style="{ '--i': i }"
+                    class="mb-4 flex flex-wrap items-end justify-between gap-3"
+                >
+                    <div>
+                        <h2
+                            class="font-display text-2xl font-bold tracking-wide uppercase"
+                        >
+                            Spaces
+                        </h2>
+                        <p class="text-sm text-muted-foreground">
+                            Everything an event can book. Two confirmed bookings
+                            of a space never overlap.
+                        </p>
+                    </div>
+                    <Button @click="openSpace(null)"
+                        ><Plus class="size-4" /> Add space</Button
+                    >
+                </div>
+
+                <div
+                    class="-mx-4 mb-4 [scrollbar-width:none] overflow-x-auto px-4 sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
+                >
+                    <SegmentedControl
+                        v-model="group"
+                        :options="groupTabs"
+                        label="Filter spaces"
+                    />
+                </div>
+
+                <TransitionGroup
+                    tag="div"
+                    class="relative grid gap-3 sm:grid-cols-2 2xl:grid-cols-3"
+                    move-class="transition duration-500"
+                    enter-active-class="transition duration-500"
+                    enter-from-class="opacity-0 scale-95"
+                    leave-active-class="transition duration-200 absolute"
+                    leave-to-class="opacity-0 scale-95"
                 >
                     <div
-                        class="grid size-11 shrink-0 place-items-center rounded-lg"
-                        :class="
-                            competitionTypes.includes(area.type)
-                                ? 'bg-gold text-ink'
-                                : 'bg-muted text-muted-foreground'
-                        "
+                        v-for="(space, i) in visibleSpaces"
+                        :key="space.id"
+                        class="group flex card-lift animate-rise items-center gap-3 rounded-xl border bg-card p-3"
+                        :class="{ 'opacity-60': !space.is_active }"
+                        :style="{ '--i': i }"
                     >
-                        <MapPinned
-                            v-if="competitionTypes.includes(area.type)"
-                            class="size-5"
-                        />
-                        <DoorOpen v-else class="size-5" />
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <div class="truncate font-medium">{{ area.name }}</div>
-                        <div class="text-xs text-muted-foreground">
-                            {{ area.type_label
-                            }}<span v-if="!area.is_active"> · not in use</span>
+                        <div
+                            class="grid size-11 shrink-0 place-items-center rounded-lg transition-transform duration-300 group-hover:scale-105"
+                            :class="
+                                competitionTypes.includes(space.type)
+                                    ? 'bg-gold text-ink'
+                                    : 'bg-ink text-gold dark:bg-white/10'
+                            "
+                        >
+                            <component
+                                :is="spaceIcon(space.type)"
+                                class="size-5"
+                            />
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="truncate font-medium">
+                                {{ space.name }}
+                            </div>
+                            <div
+                                class="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground"
+                            >
+                                <span>{{ space.type_label }}</span>
+                                <span
+                                    v-if="space.capacity"
+                                    class="inline-flex items-center gap-0.5"
+                                    >· <UsersRound class="size-3" />{{
+                                        space.capacity.toLocaleString()
+                                    }}</span
+                                >
+                                <span v-if="!space.is_active"
+                                    >· not in use</span
+                                >
+                                <span v-else-if="!space.is_bookable"
+                                    >· not bookable</span
+                                >
+                            </div>
+                        </div>
+                        <span
+                            v-if="space.bookings_count"
+                            class="chip shrink-0 bg-gold/15! text-foreground! group-hover:hidden"
+                            :title="`${space.bookings_count} upcoming bookings`"
+                            ><CalendarClock class="size-3" />{{
+                                space.bookings_count
+                            }}</span
+                        >
+                        <div
+                            class="flex shrink-0 gap-1 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100"
+                        >
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                :aria-label="`Edit ${space.name}`"
+                                @click="openSpace(space)"
+                            >
+                                <Pencil class="size-4" />
+                            </Button>
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                class="text-destructive hover:text-destructive"
+                                :aria-label="`Delete ${space.name}`"
+                                @click="askDelete(space)"
+                            >
+                                <Trash2 class="size-4" />
+                            </Button>
                         </div>
                     </div>
-                    <div
-                        class="flex shrink-0 gap-1 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100"
+                </TransitionGroup>
+            </section>
+
+            <!-- Coming up -->
+            <aside
+                class="animate-rise self-start rounded-2xl border bg-card p-5 [--i:4] xl:sticky xl:top-4"
+            >
+                <h2
+                    class="flex items-center gap-2 font-display text-xl font-bold tracking-wide uppercase"
+                >
+                    <CalendarClock class="size-5 text-gold" />
+                    Coming up
+                </h2>
+                <p class="mb-4 text-sm text-muted-foreground">
+                    The next bookings across every space.
+                </p>
+
+                <div v-if="upcoming.length" class="grid gap-5">
+                    <section
+                        v-for="[day, dayBookings] in upcomingByDay"
+                        :key="day"
                     >
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            :aria-label="`Edit ${area.name}`"
-                            @click="openArea(area)"
+                        <h3
+                            class="mb-2 text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase"
                         >
-                            <Pencil class="size-4" />
-                        </Button>
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            class="text-destructive hover:text-destructive"
-                            :aria-label="`Delete ${area.name}`"
-                            @click="askDelete(area)"
-                        >
-                            <Trash2 class="size-4" />
-                        </Button>
-                    </div>
+                            {{ formatDate(day) }}
+                        </h3>
+                        <ul class="grid gap-1.5">
+                            <li
+                                v-for="booking in dayBookings"
+                                :key="booking.id"
+                            >
+                                <Link
+                                    prefetch
+                                    :href="eventShow(booking.event_id)"
+                                    class="group flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-muted"
+                                >
+                                    <span
+                                        class="size-2.5 shrink-0 rounded-full"
+                                        :class="[
+                                            eventKindStyle[booking.event_kind]
+                                                .dot,
+                                            {
+                                                'ring-2 ring-warning ring-offset-2 ring-offset-card':
+                                                    booking.status === 'hold',
+                                            },
+                                        ]"
+                                    />
+                                    <span class="min-w-0 flex-1">
+                                        <span
+                                            class="block truncate text-sm font-medium group-hover:underline"
+                                            >{{ booking.event_name }}</span
+                                        >
+                                        <span
+                                            class="block truncate text-xs text-muted-foreground tabular"
+                                            >{{ booking.space_name }} ·
+                                            {{
+                                                formatTime(booking.starts_at)
+                                            }}–{{ formatTime(booking.ends_at)
+                                            }}<template
+                                                v-if="booking.status === 'hold'"
+                                            >
+                                                · hold</template
+                                            ></span
+                                        >
+                                    </span>
+                                </Link>
+                            </li>
+                        </ul>
+                    </section>
                 </div>
-            </TransitionGroup>
-        </section>
+                <EmptyState
+                    v-else
+                    :icon="CalendarClock"
+                    title="Nothing booked"
+                    description="Bookings made on an event's Spaces tab show here."
+                />
+            </aside>
+        </div>
     </div>
 
     <FormDialog
-        v-model:open="areaOpen"
-        :title="editingArea ? 'Edit area' : 'Add area'"
-        :form="areaForm"
-        :form-key="areaKey"
-        :submit-label="editingArea ? 'Save' : 'Add area'"
+        v-model:open="spaceOpen"
+        :title="editingSpace ? 'Edit space' : 'Add space'"
+        :form="spaceForm"
+        :form-key="spaceKey"
+        :submit-label="editingSpace ? 'Save' : 'Add space'"
     >
         <template #default="{ errors }">
-            <FormField label="Name" for="area-name" :error="errors.name">
+            <FormField label="Name" for="space-name" :error="errors.name">
                 <Input
-                    id="area-name"
+                    id="space-name"
                     name="name"
-                    :default-value="editingArea?.name"
-                    placeholder="Long jump pit B"
+                    :default-value="editingSpace?.name"
+                    placeholder="VIP lounge"
                     required
                     autofocus
                 />
             </FormField>
-            <div class="grid gap-4 sm:grid-cols-2">
+            <div class="grid gap-4 sm:grid-cols-3">
                 <FormField
-                    label="Kind of area"
-                    for="area-type"
+                    label="Kind of space"
+                    for="space-type"
                     :error="errors.type"
+                    class="sm:col-span-2"
                 >
                     <NativeSelect
-                        id="area-type"
+                        id="space-type"
                         name="type"
-                        :options="areaTypes"
-                        :default-value="editingArea?.type ?? 'track'"
+                        :options="spaceTypes"
+                        :default-value="editingSpace?.type ?? 'hall'"
                     />
                 </FormField>
                 <FormField
-                    label="Sort order"
-                    for="area-sort"
+                    label="Capacity"
+                    for="space-capacity"
                     optional
-                    :error="errors.sort"
+                    hint="People"
+                    :error="errors.capacity"
                 >
                     <Input
-                        id="area-sort"
+                        id="space-capacity"
                         type="number"
-                        name="sort"
-                        min="0"
-                        :default-value="editingArea?.sort ?? ''"
+                        name="capacity"
+                        min="1"
+                        :default-value="editingSpace?.capacity ?? ''"
                     />
                 </FormField>
             </div>
-            <SwitchField
-                name="is_active"
-                label="In use"
-                description="Switch off an area that is closed for this season."
-                :default-value="editingArea?.is_active ?? true"
-            />
+            <FormField
+                label="Sort order"
+                for="space-sort"
+                optional
+                hint="Lower numbers are listed first."
+                :error="errors.sort"
+            >
+                <Input
+                    id="space-sort"
+                    type="number"
+                    name="sort"
+                    min="0"
+                    :default-value="editingSpace?.sort ?? ''"
+                />
+            </FormField>
+            <div class="grid gap-3 sm:grid-cols-2">
+                <SwitchField
+                    name="is_bookable"
+                    label="Bookable"
+                    description="Events can book it for a time window."
+                    :default-value="editingSpace?.is_bookable ?? true"
+                />
+                <SwitchField
+                    name="is_active"
+                    label="In use"
+                    description="Switch off a space closed for the season."
+                    :default-value="editingSpace?.is_active ?? true"
+                />
+            </div>
         </template>
     </FormDialog>
 
     <ConfirmDialog
         v-model:open="confirmOpen"
-        :title="`Remove ${deleting?.name ?? 'area'}?`"
-        description="Events already scheduled here will need another area."
+        :title="`Remove ${deleting?.name ?? 'space'}?`"
+        description="Its bookings are removed too. Events that used it will need another space."
         confirm-label="Remove"
         :action="deleting?.action ?? null"
     />

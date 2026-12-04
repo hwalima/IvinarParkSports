@@ -24,19 +24,19 @@ class Venue extends Model
     protected $fillable = ['name', 'short_name', 'lane_count', 'timezone', 'address', 'notes'];
 
     /**
-     * @return HasMany<VenueArea, $this>
+     * @return HasMany<Space, $this>
      */
-    public function areas(): HasMany
+    public function spaces(): HasMany
     {
-        return $this->hasMany(VenueArea::class)->orderBy('sort')->orderBy('name');
+        return $this->hasMany(Space::class)->orderBy('sort')->orderBy('name');
     }
 
     /**
-     * @return HasMany<Meet, $this>
+     * @return HasMany<Event, $this>
      */
-    public function meets(): HasMany
+    public function events(): HasMany
     {
-        return $this->hasMany(Meet::class);
+        return $this->hasMany(Event::class);
     }
 
     protected function casts(): array

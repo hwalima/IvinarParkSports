@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-enum EventType: string
+enum DisciplineType: string
 {
     use HasOptions;
 
@@ -26,7 +26,7 @@ enum EventType: string
     }
 
     /**
-     * What a mark in this event measures.
+     * What a mark in this discipline measures.
      */
     public function unit(): string
     {

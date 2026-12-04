@@ -13,8 +13,8 @@ enum Permission: string
     case UsersManage = 'users.manage';
     case DevicesManage = 'devices.manage';
 
-    // Meet setup, registry, entries, competition (§7.1–7.4)
-    case MeetsManage = 'meets.manage';
+    // Events and venue setup, registry, entries, competition (§7.1–7.4)
+    case EventsManage = 'events.manage';
     case RegistryManage = 'registry.manage';
     case EntriesManage = 'entries.manage';
     case EntriesManageOwnSchool = 'entries.manage-own-school';

@@ -9,7 +9,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property int $meet_id
+ * @property int $event_id
  * @property string $code
  * @property Gender $gender
  * @property Carbon $dob_from
@@ -21,11 +21,11 @@ class AgeGroup extends Model
     protected $fillable = ['code', 'gender', 'dob_from', 'dob_to', 'sort'];
 
     /**
-     * @return BelongsTo<Meet, $this>
+     * @return BelongsTo<Event, $this>
      */
-    public function meet(): BelongsTo
+    public function event(): BelongsTo
     {
-        return $this->belongsTo(Meet::class);
+        return $this->belongsTo(Event::class);
     }
 
     public function label(): string

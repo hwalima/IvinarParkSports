@@ -5,7 +5,7 @@ import {
     LayoutGrid,
     ListChecks,
     MapPinned,
-    Trophy,
+    CalendarRange,
     UserRound,
     Users,
 } from '@lucide/vue';
@@ -26,8 +26,8 @@ import { dashboard } from '@/routes';
 import { index as usersIndex } from '@/routes/admin/users';
 import { index as athletesIndex } from '@/routes/registry/athletes';
 import { index as organisationsIndex } from '@/routes/registry/organisations';
-import { index as eventsIndex } from '@/routes/setup/events';
-import { index as meetsIndex } from '@/routes/setup/meets';
+import { index as eventsIndex } from '@/routes/events';
+import { index as disciplinesIndex } from '@/routes/setup/disciplines';
 import { show as venueShow } from '@/routes/setup/venue';
 import type { NavGroup } from '@/types';
 
@@ -50,25 +50,25 @@ const allGroups: NavGroup[] = [
         ],
     },
     {
-        label: 'Meet setup',
+        label: 'Events & venue',
         items: [
             {
-                title: 'Meets',
-                href: meetsIndex(),
-                icon: Trophy,
-                permission: 'meets.manage',
+                title: 'Events',
+                href: eventsIndex(),
+                icon: CalendarRange,
+                permission: 'events.manage',
             },
             {
                 title: 'Venue',
                 href: venueShow(),
                 icon: MapPinned,
-                permission: 'meets.manage',
+                permission: 'events.manage',
             },
             {
-                title: 'Event catalogue',
-                href: eventsIndex(),
+                title: 'Athletics disciplines',
+                href: disciplinesIndex(),
                 icon: ListChecks,
-                permission: 'meets.manage',
+                permission: 'events.manage',
             },
         ],
     },

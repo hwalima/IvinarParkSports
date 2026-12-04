@@ -4,13 +4,13 @@ import {
     ArrowRight,
     Building2,
     CalendarDays,
+    CalendarRange,
     ClipboardList,
     ListChecks,
     Megaphone,
     MonitorPlay,
     ScanLine,
     Timer,
-    Trophy,
     UserRound,
     Users,
 } from '@lucide/vue';
@@ -22,12 +22,14 @@ import { dashboard } from '@/routes';
 import { index as usersIndex } from '@/routes/admin/users';
 import { index as athletesIndex } from '@/routes/registry/athletes';
 import { index as organisationsIndex } from '@/routes/registry/organisations';
-import { index as eventsIndex } from '@/routes/setup/events';
-import { index as meetsIndex, show as meetShow } from '@/routes/setup/meets';
+import { eventKindStyle } from '@/lib/eventKinds';
+import { index as eventsIndex, show as eventShow } from '@/routes/events';
+import { index as disciplinesIndex } from '@/routes/setup/disciplines';
+import type { EventKind } from '@/types/arena';
 
 type Stats = {
-    meets: number | null;
     events: number | null;
+    disciplines: number | null;
     schools: number | null;
     athletes: number | null;
     users: number | null;
@@ -35,10 +37,12 @@ type Stats = {
 
 const props = defineProps<{
     stats: Stats;
-    nextMeet: {
+    nextEvent: {
         id: number;
         name: string;
-        level: string;
+        kind: EventKind;
+        kind_label: string;
+        level: string | null;
         status: string;
         starts_on: string;
         ends_on: string;
@@ -54,7 +58,9 @@ defineOptions({
 const page = usePage();
 const user = computed(() => page.props.auth.user);
 const roles = computed(() => page.props.auth.roles);
-const canMeets = computed(() => page.props.auth.can?.['meets.manage'] === true);
+const canEvents = computed(
+    () => page.props.auth.can?.['events.manage'] === true,
+);
 
 function roleLabel(slug: string): string {
     return slug
@@ -68,14 +74,19 @@ const tiles = computed(() => {
         key: keyof Stats;
         label: string;
         icon: Component;
-        href: ReturnType<typeof meetsIndex>;
+        href: ReturnType<typeof eventsIndex>;
     }[] = [
-        { key: 'meets', label: 'Meets', icon: Trophy, href: meetsIndex() },
         {
             key: 'events',
-            label: 'Events in catalogue',
-            icon: ListChecks,
+            label: 'Events',
+            icon: CalendarRange,
             href: eventsIndex(),
+        },
+        {
+            key: 'disciplines',
+            label: 'Athletics disciplines',
+            icon: ListChecks,
+            href: disciplinesIndex(),
         },
         {
             key: 'schools',
@@ -125,11 +136,11 @@ onMounted(() => {
 });
 
 const countdown = computed(() => {
-    if (!props.nextMeet) {
+    if (!props.nextEvent) {
         return null;
     }
 
-    const days = daysUntil(props.nextMeet.starts_on);
+    const days = daysUntil(props.nextEvent.starts_on);
 
     if (days > 0) {
         return {
@@ -138,7 +149,7 @@ const countdown = computed(() => {
         };
     }
 
-    return { big: 'LIVE', small: 'the meet is on' };
+    return { big: 'LIVE', small: 'it is on now' };
 });
 
 // Phase 1 modules (blueprint §17). Each tile becomes a link as it ships.
@@ -199,24 +210,36 @@ const upcoming = [
             </div>
 
             <component
-                :is="nextMeet && canMeets ? Link : 'div'"
+                :is="nextEvent && canEvents ? Link : 'div'"
                 v-bind="
-                    nextMeet && canMeets ? { href: meetShow(nextMeet.id) } : {}
+                    nextEvent && canEvents
+                        ? { href: eventShow(nextEvent.id) }
+                        : {}
                 "
                 class="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-gold bg-gold/5 p-6 lg:col-span-2"
-                :class="{ 'card-lift': nextMeet && canMeets }"
+                :class="{ 'card-lift': nextEvent && canEvents }"
             >
-                <template v-if="nextMeet && countdown">
-                    <div>
+                <template v-if="nextEvent && countdown">
+                    <component
+                        :is="eventKindStyle[nextEvent.kind].icon"
+                        class="pointer-events-none absolute -right-6 -bottom-8 size-44 text-gold/15 transition-transform duration-700 group-hover:scale-110 group-hover:-rotate-6"
+                        aria-hidden="true"
+                    />
+                    <div class="relative">
                         <p
                             class="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase"
                         >
-                            Next meet · {{ nextMeet.level }}
+                            Next event ·
+                            {{
+                                nextEvent.level
+                                    ? `${nextEvent.level} meet`
+                                    : nextEvent.kind_label
+                            }}
                         </p>
                         <h2
                             class="mt-1 font-display text-2xl leading-tight font-bold uppercase"
                         >
-                            {{ nextMeet.name }}
+                            {{ nextEvent.name }}
                         </h2>
                         <p
                             class="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"
@@ -224,14 +247,14 @@ const upcoming = [
                             <CalendarDays class="size-4" />
                             {{
                                 formatDateRange(
-                                    nextMeet.starts_on,
-                                    nextMeet.ends_on,
+                                    nextEvent.starts_on,
+                                    nextEvent.ends_on,
                                 )
                             }}
-                            · {{ nextMeet.status }}
+                            · {{ nextEvent.status }}
                         </p>
                     </div>
-                    <div class="mt-4 flex items-end justify-between">
+                    <div class="relative mt-4 flex items-end justify-between">
                         <div>
                             <div
                                 class="font-display text-6xl leading-none font-extrabold tabular"
@@ -243,7 +266,7 @@ const upcoming = [
                             </div>
                         </div>
                         <ArrowRight
-                            v-if="canMeets"
+                            v-if="canEvents"
                             class="size-6 transition-transform group-hover:translate-x-1"
                         />
                     </div>
@@ -253,7 +276,7 @@ const upcoming = [
                         <p
                             class="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase"
                         >
-                            Next meet
+                            Next event
                         </p>
                         <h2
                             class="mt-1 font-display text-2xl font-bold uppercase"
@@ -263,11 +286,11 @@ const upcoming = [
                     </div>
                     <Link
                         prefetch
-                        v-if="canMeets"
-                        :href="meetsIndex()"
+                        v-if="canEvents"
+                        :href="eventsIndex()"
                         class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline"
                     >
-                        Set up a meet <ArrowRight class="size-4" />
+                        Plan an event <ArrowRight class="size-4" />
                     </Link>
                 </template>
             </component>

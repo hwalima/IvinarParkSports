@@ -13,6 +13,7 @@ enum Role: string
 {
     case SuperAdmin = 'super-admin';
     case MeetDirector = 'meet-director';
+    case VenueManager = 'venue-manager';
     case TechnicalDelegate = 'technical-delegate';
     case TrackReferee = 'track-referee';
     case FieldReferee = 'field-referee';
@@ -35,6 +36,7 @@ enum Role: string
         return match ($this) {
             self::SuperAdmin => 'Super Admin',
             self::MeetDirector => 'Meet Director',
+            self::VenueManager => 'Venue Manager',
             self::TechnicalDelegate => 'Technical Delegate / Competition Secretary',
             self::TrackReferee => 'Track Referee',
             self::FieldReferee => 'Field Referee',
@@ -66,7 +68,7 @@ enum Role: string
             self::SuperAdmin => [],
             self::MeetDirector => [
                 Permission::UsersManage,
-                Permission::MeetsManage,
+                Permission::EventsManage,
                 Permission::RegistryManage,
                 Permission::EntriesManage,
                 Permission::CompetitionManage,
@@ -78,8 +80,15 @@ enum Role: string
                 Permission::ReportsView,
                 Permission::AuditView,
             ],
+            self::VenueManager => [
+                Permission::EventsManage,
+                Permission::AccreditationManage,
+                Permission::DisplaysControl,
+                Permission::SponsorsManage,
+                Permission::ReportsView,
+            ],
             self::TechnicalDelegate => [
-                Permission::MeetsManage,
+                Permission::EventsManage,
                 Permission::RegistryManage,
                 Permission::EntriesManage,
                 Permission::CompetitionManage,

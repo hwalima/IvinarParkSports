@@ -6,7 +6,7 @@ use App\Enums\Gender;
 use App\Enums\OrganisationType;
 use App\Http\Controllers\Controller;
 use App\Models\Athlete;
-use App\Models\Meet;
+use App\Models\Event;
 use App\Models\Organisation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,7 +25,7 @@ class AthleteController extends Controller
         $school = $request->integer('school') ?: null;
         $gender = Gender::tryFrom($request->string('gender')->toString());
         // Ages are reckoned for the next meet's season (on 31 December).
-        $year = Meet::query()
+        $year = Event::query()->athletics()
             ->whereDate('ends_on', '>=', now()->toDateString())
             ->orderBy('starts_on')
             ->first()?->competitionYear() ?? (int) now()->format('Y');

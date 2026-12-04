@@ -28,6 +28,7 @@
     --color-ok: #16a34a;
     --color-bad: #dc2626;
     --color-info: #2563eb;
+    --color-warning: #d97706;
 }
 
 @theme inline {

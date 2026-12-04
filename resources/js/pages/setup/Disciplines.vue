@@ -29,19 +29,19 @@ import SegmentedControl from '@/components/arena/SegmentedControl.vue';
 import SwitchField from '@/components/arena/SwitchField.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { destroy, index, store, update } from '@/routes/setup/events';
-import type { EventDefinition, Option } from '@/types/arena';
+import { destroy, index, store, update } from '@/routes/setup/disciplines';
+import type { Discipline, Option } from '@/types/arena';
 import type { RouteDefinition } from '@/wayfinder';
 
 const props = defineProps<{
-    events: EventDefinition[];
+    disciplines: Discipline[];
     types: Option[];
-    areaTypes: Option[];
+    spaceTypes: Option[];
 }>();
 
 defineOptions({
     layout: {
-        breadcrumbs: [{ title: 'Event catalogue', href: index() }],
+        breadcrumbs: [{ title: 'Athletics disciplines', href: index() }],
     },
 });
 
@@ -50,7 +50,7 @@ const kind = ref<'all' | 'track' | 'field' | 'other'>('all');
 
 const fieldTypes = ['horizontal_jump', 'vertical_jump', 'throw'];
 
-function kindOf(event: EventDefinition): 'track' | 'field' | 'other' {
+function kindOf(event: Discipline): 'track' | 'field' | 'other' {
     if (event.type === 'track' || event.type === 'relay') {
         return 'track';
     }
@@ -59,28 +59,28 @@ function kindOf(event: EventDefinition): 'track' | 'field' | 'other' {
 }
 
 const kinds = computed(() => [
-    { value: 'all' as const, label: 'All', count: props.events.length },
+    { value: 'all' as const, label: 'All', count: props.disciplines.length },
     {
         value: 'track' as const,
         label: 'Track',
-        count: props.events.filter((e) => kindOf(e) === 'track').length,
+        count: props.disciplines.filter((e) => kindOf(e) === 'track').length,
     },
     {
         value: 'field' as const,
         label: 'Field',
-        count: props.events.filter((e) => kindOf(e) === 'field').length,
+        count: props.disciplines.filter((e) => kindOf(e) === 'field').length,
     },
     {
         value: 'other' as const,
         label: 'Combined',
-        count: props.events.filter((e) => kindOf(e) === 'other').length,
+        count: props.disciplines.filter((e) => kindOf(e) === 'other').length,
     },
 ]);
 
 const visible = computed(() => {
     const term = search.value.trim().toLowerCase();
 
-    return props.events.filter(
+    return props.disciplines.filter(
         (event) =>
             (kind.value === 'all' || kindOf(event) === kind.value) &&
             (!term ||
@@ -127,10 +127,10 @@ function typeIcon(type: string): Component {
 /* ---------- create / edit ---------- */
 const open = ref(false);
 const formKey = ref(0);
-const editing = ref<EventDefinition | null>(null);
+const editing = ref<Discipline | null>(null);
 const chosenType = ref('track');
 
-function openEvent(event: EventDefinition | null): void {
+function openEvent(event: Discipline | null): void {
     editing.value = event;
     chosenType.value = event?.type ?? 'track';
     formKey.value++;
@@ -148,24 +148,24 @@ const deleting = ref<{
     action: RouteDefinition<'delete'>;
 } | null>(null);
 
-function askDelete(event: EventDefinition): void {
+function askDelete(event: Discipline): void {
     deleting.value = { code: event.code, action: destroy(event.id) };
     confirmOpen.value = true;
 }
 </script>
 
 <template>
-    <Head title="Event catalogue" />
+    <Head title="Athletics disciplines" />
 
     <div class="flex flex-col gap-6 p-4 md:p-6">
         <PageHeader
-            eyebrow="Meet setup"
-            title="Event catalogue"
-            description="Every event ARENA knows how to run. A meet's programme picks from this list."
+            eyebrow="Events & venue"
+            title="Disciplines"
+            description="Every athletics discipline ARENA knows how to run. A meet's programme picks from this list."
         >
             <template #actions>
                 <Button @click="openEvent(null)"
-                    ><Plus class="size-4" /> Add event</Button
+                    ><Plus class="size-4" /> Add discipline</Button
                 >
             </template>
         </PageHeader>
@@ -277,9 +277,9 @@ function askDelete(event: EventDefinition): void {
                                 />
                                 {{ unitLabel[event.unit] }}
                             </span>
-                            <span v-if="event.area_label" class="chip">
+                            <span v-if="event.space_label" class="chip">
                                 <MapPin class="size-3" />
-                                {{ event.area_label }}
+                                {{ event.space_label }}
                             </span>
                             <span v-if="event.relay_legs" class="chip">
                                 <Users class="size-3" />
@@ -306,26 +306,28 @@ function askDelete(event: EventDefinition): void {
             v-else
             :icon="ListChecks"
             :title="
-                events.length ? 'Nothing matches' : 'The catalogue is empty'
+                disciplines.length
+                    ? 'Nothing matches'
+                    : 'The catalogue is empty'
             "
             :description="
-                events.length
+                disciplines.length
                     ? 'Try a different search.'
-                    : 'Add the events your meets will run.'
+                    : 'Add the disciplines your meets will run.'
             "
         >
-            <Button v-if="!events.length" @click="openEvent(null)"
-                ><Plus class="size-4" /> Add event</Button
+            <Button v-if="!disciplines.length" @click="openEvent(null)"
+                ><Plus class="size-4" /> Add discipline</Button
             >
         </EmptyState>
     </div>
 
     <FormDialog
         v-model:open="open"
-        :title="editing ? `Edit ${editing.code}` : 'Add event'"
+        :title="editing ? `Edit ${editing.code}` : 'Add discipline'"
         :form="form"
         :form-key="formKey"
-        :submit-label="editing ? 'Save' : 'Add event'"
+        :submit-label="editing ? 'Save' : 'Add discipline'"
     >
         <template #default="{ errors }">
             <div class="grid gap-4 sm:grid-cols-3">
@@ -368,17 +370,17 @@ function askDelete(event: EventDefinition): void {
                     />
                 </FormField>
                 <FormField
-                    label="Area"
+                    label="Space"
                     for="ev-area"
                     optional
-                    :error="errors.area_type"
+                    :error="errors.space_type"
                 >
                     <NativeSelect
                         id="ev-area"
-                        name="area_type"
-                        :options="areaTypes"
+                        name="space_type"
+                        :options="spaceTypes"
                         placeholder="Any"
-                        :default-value="editing?.area_type ?? ''"
+                        :default-value="editing?.space_type ?? ''"
                     />
                 </FormField>
             </div>
@@ -428,7 +430,7 @@ function askDelete(event: EventDefinition): void {
                 <SwitchField
                     name="is_active"
                     label="Available"
-                    description="Can be added to a meet."
+                    description="Can be added to a meet's programme."
                     :default-value="editing?.is_active ?? true"
                 />
             </div>
@@ -438,7 +440,7 @@ function askDelete(event: EventDefinition): void {
     <ConfirmDialog
         v-model:open="confirmOpen"
         :title="`Remove ${deleting?.code ?? ''} from the catalogue?`"
-        description="Meets that already use it keep their copy. You can switch an event off instead if you might need it again."
+        description="Meets that already use it keep their copy. You can switch a discipline off instead if you might need it again."
         confirm-label="Remove"
         :action="deleting?.action ?? null"
     />
