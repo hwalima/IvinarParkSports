@@ -8,24 +8,32 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
-import type { NavItem } from '@/types';
+import type { NavGroup, NavLink } from '@/types';
 
 defineProps<{
-    items: NavItem[];
+    groups: NavGroup[];
 }>();
 
-const { isCurrentUrl } = useCurrentUrl();
+const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
+
+/** Section pages (Meets, Athletes…) stay highlighted on their sub-pages. */
+function active(item: NavLink): boolean {
+    return item.exact
+        ? isCurrentUrl(item.href)
+        : isCurrentOrParentUrl(item.href);
+}
 </script>
 
 <template>
-    <SidebarGroup class="px-2 py-0">
-        <SidebarGroupLabel>Platform</SidebarGroupLabel>
+    <SidebarGroup v-for="group in groups" :key="group.label" class="px-2 py-0">
+        <SidebarGroupLabel>{{ group.label }}</SidebarGroupLabel>
         <SidebarMenu>
-            <SidebarMenuItem v-for="item in items" :key="item.title">
+            <SidebarMenuItem v-for="item in group.items" :key="item.title">
                 <SidebarMenuButton
                     as-child
-                    :is-active="isCurrentUrl(item.href)"
+                    :is-active="active(item)"
                     :tooltip="item.title"
+                    class="transition-all duration-200 data-[active=true]:font-semibold data-[active=true]:shadow-[inset_3px_0_0_var(--color-gold)]"
                 >
                     <Link :href="item.href">
                         <component :is="item.icon" />

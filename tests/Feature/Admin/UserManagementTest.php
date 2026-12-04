@@ -185,4 +185,25 @@ class UserManagementTest extends TestCase
 
         $this->assertGuest();
     }
+
+    public function test_delete_rules_for_staff_accounts(): void
+    {
+        $director = $this->userWithRole(Role::MeetDirector);
+        $super = $this->userWithRole(Role::SuperAdmin);
+        $judge = $this->userWithRole(Role::FieldJudge);
+
+        // Nobody deletes themselves here.
+        $this->actingAs($director)->delete(route('admin.users.destroy', $director))->assertForbidden();
+
+        // Only a Super Admin can delete a Super Admin.
+        $this->actingAs($director)->delete(route('admin.users.destroy', $super))->assertForbidden();
+
+        $this->actingAs($director)->delete(route('admin.users.destroy', $judge))
+            ->assertRedirect(route('admin.users.index'));
+        $this->assertModelMissing($judge);
+        $this->assertTrue(Activity::query()->where('event', 'deleted')->where('log_name', 'users')->exists());
+
+        $this->actingAs($super)->delete(route('admin.users.destroy', $director))->assertRedirect();
+        $this->assertModelMissing($director);
+    }
 }

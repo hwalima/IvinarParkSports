@@ -12,3 +12,15 @@ export type NavItem = {
     icon?: LucideIcon;
     isActive?: boolean;
 };
+
+export type NavLink = NavItem & {
+    /** Only highlight on this exact URL (not on sub-pages). */
+    exact?: boolean;
+    /** Permission that unlocks the link. The server checks it too. */
+    permission?: string;
+};
+
+export type NavGroup = {
+    label: string;
+    items: NavLink[];
+};

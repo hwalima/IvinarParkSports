@@ -176,3 +176,105 @@
     /* Times and marks never "jump" as digits change. */
     font-variant-numeric: tabular-nums;
 }
+
+/* ------------------------------------------------------------------ *
+ * Motion. Short, springy, and always switched off for people who ask
+ * their device for reduced motion.
+ * ------------------------------------------------------------------ */
+
+@keyframes arena-rise {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes arena-sweep {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes arena-shine {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+/* A light streak running down a lane. */
+@keyframes arena-lane {
+    from {
+        transform: translateX(-120%);
+    }
+    to {
+        transform: translateX(320%);
+    }
+}
+
+/* Staggered entrance: set style="--i: n" on list items. */
+@utility animate-rise {
+    animation: arena-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(min(var(--i, 0), 16) * 40ms);
+}
+
+/* Gold rule that sweeps in under a title. */
+@utility animate-sweep {
+    transform-origin: left;
+    animation: arena-sweep 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
+}
+
+/* Hover lift for cards and tiles. */
+@utility card-lift {
+    transition:
+        transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 0.25s ease,
+        border-color 0.25s ease;
+
+    &:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 32px -14px rgb(10 10 10 / 0.35);
+        border-color: color-mix(in oklab, var(--color-gold) 55%, transparent);
+    }
+}
+
+/* Gold sheen that runs across a surface (used on primary tiles). */
+@utility gold-sheen {
+    background-image: linear-gradient(
+        110deg,
+        transparent 30%,
+        rgb(252 185 19 / 0.18) 50%,
+        transparent 70%
+    );
+    background-size: 200% 100%;
+    animation: arena-shine 3.5s linear infinite;
+}
+
+/* Track-lane stripes for dark banners. */
+@utility track-lines {
+    background-image: repeating-linear-gradient(
+        180deg,
+        transparent 0 22px,
+        rgb(255 255 255 / 0.05) 22px 24px
+    );
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

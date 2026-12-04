@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { LayoutGrid, Users } from '@lucide/vue';
+import {
+    Building2,
+    LayoutGrid,
+    ListChecks,
+    MapPinned,
+    Trophy,
+    UserRound,
+    Users,
+} from '@lucide/vue';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -16,33 +24,95 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as usersIndex } from '@/routes/admin/users';
-import type { NavItem } from '@/types';
+import { index as athletesIndex } from '@/routes/registry/athletes';
+import { index as organisationsIndex } from '@/routes/registry/organisations';
+import { index as eventsIndex } from '@/routes/setup/events';
+import { index as meetsIndex } from '@/routes/setup/meets';
+import { show as venueShow } from '@/routes/setup/venue';
+import type { NavGroup } from '@/types';
 
 const page = usePage();
 
 /**
- * Menu items carry the permission that unlocks them. Hiding an item is only
- * a convenience: the server checks the permission on every request.
+ * Menu groups. Each link carries the permission that unlocks it. Hiding a
+ * link is only a convenience: the server checks the permission every time.
  */
-const allItems: (NavItem & { permission?: string })[] = [
+const allGroups: NavGroup[] = [
     {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
+        label: 'Overview',
+        items: [
+            {
+                title: 'Dashboard',
+                href: dashboard(),
+                icon: LayoutGrid,
+                exact: true,
+            },
+        ],
     },
     {
-        title: 'Users',
-        href: usersIndex(),
-        icon: Users,
-        permission: 'users.manage',
+        label: 'Meet setup',
+        items: [
+            {
+                title: 'Meets',
+                href: meetsIndex(),
+                icon: Trophy,
+                permission: 'meets.manage',
+            },
+            {
+                title: 'Venue',
+                href: venueShow(),
+                icon: MapPinned,
+                permission: 'meets.manage',
+            },
+            {
+                title: 'Event catalogue',
+                href: eventsIndex(),
+                icon: ListChecks,
+                permission: 'meets.manage',
+            },
+        ],
+    },
+    {
+        label: 'Registry',
+        items: [
+            {
+                title: 'Schools & regions',
+                href: organisationsIndex(),
+                icon: Building2,
+                permission: 'registry.manage',
+            },
+            {
+                title: 'Athletes',
+                href: athletesIndex(),
+                icon: UserRound,
+                permission: 'registry.manage',
+            },
+        ],
+    },
+    {
+        label: 'Administration',
+        items: [
+            {
+                title: 'Users',
+                href: usersIndex(),
+                icon: Users,
+                permission: 'users.manage',
+            },
+        ],
     },
 ];
 
-const mainNavItems = computed<NavItem[]>(() =>
-    allItems.filter(
-        (item) =>
-            !item.permission || page.props.auth.can?.[item.permission] === true,
-    ),
+const groups = computed<NavGroup[]>(() =>
+    allGroups
+        .map((group) => ({
+            ...group,
+            items: group.items.filter(
+                (item) =>
+                    !item.permission ||
+                    page.props.auth.can?.[item.permission] === true,
+            ),
+        }))
+        .filter((group) => group.items.length > 0),
 );
 </script>
 
@@ -61,7 +131,7 @@ const mainNavItems = computed<NavItem[]>(() =>
         </SidebarHeader>
 
         <SidebarContent>
-            <NavMain :items="mainNavItems" />
+            <NavMain :groups="groups" />
         </SidebarContent>
 
         <SidebarFooter>

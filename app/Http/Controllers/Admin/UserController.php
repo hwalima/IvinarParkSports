@@ -66,7 +66,7 @@ class UserController extends Controller
             ->event('created')
             ->log('Created staff account');
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Account created for :name.', ['name' => $user->name])]);
+        $this->toast(__('Account created for :name.', ['name' => $user->name]));
 
         return to_route('admin.users.index');
     }
@@ -118,7 +118,34 @@ class UserController extends Controller
             ->event('updated')
             ->log('Updated staff account');
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Saved :name.', ['name' => $user->name])]);
+        $this->toast(__('Saved :name.', ['name' => $user->name]));
+
+        return to_route('admin.users.index');
+    }
+
+    /**
+     * Delete an account. Nobody can delete themselves, and only a Super Admin
+     * can delete another Super Admin. The activity log keeps the history.
+     */
+    public function destroy(Request $request, User $user): RedirectResponse
+    {
+        $actor = $request->user();
+
+        abort_if($user->is($actor), 403, __('You cannot delete your own account here.'));
+        abort_if($user->isSuperAdmin() && ! $actor->isSuperAdmin(), 403);
+
+        $name = $user->name;
+
+        activity('users')
+            ->performedOn($user)
+            ->causedBy($actor)
+            ->withProperties(['email' => $user->email, 'roles' => $user->getRoleNames()->all()])
+            ->event('deleted')
+            ->log('Deleted staff account');
+
+        $user->delete();
+
+        $this->toast(__(':name was deleted.', ['name' => $name]));
 
         return to_route('admin.users.index');
     }

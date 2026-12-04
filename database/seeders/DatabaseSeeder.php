@@ -21,7 +21,12 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(RolesAndPermissionsSeeder::class);
+        $this->call([
+            RolesAndPermissionsSeeder::class,
+            VenueSeeder::class,
+            EventCatalogueSeeder::class,
+            RegionSeeder::class,
+        ]);
 
         $email = config('arena.seed_admin.email');
         $password = config('arena.seed_admin.password');
