@@ -1,0 +1,178 @@
+@import 'tailwindcss';
+
+@import 'tw-animate-css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * ARENA brand tokens — blueprint §13.
+ * Gold #fcb913 · White #ffffff · Ink #0a0a0a.
+ *
+ * Contrast rule: gold is NEVER used as text on white (≈1.7:1, unreadable
+ * outdoors). On light surfaces gold is a fill or border only, with ink text
+ * on top (≈11:1). Gold text is fine on ink (≈11:1).
+ *
+ * Usable directly as utilities: bg-gold, text-ink, border-ink-700, bg-paper …
+ */
+@theme {
+    --color-gold: #fcb913;
+    --color-white: #ffffff;
+    --color-ink: #0a0a0a;
+    --color-ink-800: #1f1f1f;
+    --color-ink-700: #2e2e2e;
+    --color-ink-500: #6b6b6b;
+    --color-paper: #f4f4f4;
+    --color-ok: #16a34a;
+    --color-bad: #dc2626;
+    --color-info: #2563eb;
+}
+
+@theme inline {
+    --font-sans:
+        'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    /* Scoreboards, LED screen, big headings. */
+    --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    /* Times and marks. */
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --radius-lg: var(--radius);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-sm: calc(var(--radius) - 4px);
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/* Light: admin and results office (blueprint §13.3). */
+:root {
+    --background: #ffffff;
+    --foreground: #0a0a0a;
+    --card: #ffffff;
+    --card-foreground: #0a0a0a;
+    --popover: #ffffff;
+    --popover-foreground: #0a0a0a;
+    --primary: #fcb913;
+    --primary-foreground: #0a0a0a;
+    --secondary: #f4f4f4;
+    --secondary-foreground: #0a0a0a;
+    --muted: #f4f4f4;
+    --muted-foreground: #6b6b6b;
+    --accent: #f4f4f4;
+    --accent-foreground: #0a0a0a;
+    --destructive: #dc2626;
+    --destructive-foreground: #ffffff;
+    --border: #e4e4e4;
+    --input: #d4d4d4;
+    --ring: #fcb913;
+    --chart-1: #fcb913;
+    --chart-2: #0a0a0a;
+    --chart-3: #2563eb;
+    --chart-4: #16a34a;
+    --chart-5: #6b6b6b;
+    --radius: 0.5rem;
+
+    /* The sidebar carries the brand lock-up: black with gold actives. */
+    --sidebar: #0a0a0a;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #fcb913;
+    --sidebar-primary-foreground: #0a0a0a;
+    --sidebar-accent: #1f1f1f;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #2e2e2e;
+    --sidebar-ring: #fcb913;
+}
+
+/* Dark: judge, timekeeper and gate pads (less glare, saves battery). */
+.dark {
+    --background: #0a0a0a;
+    --foreground: #ffffff;
+    --card: #1f1f1f;
+    --card-foreground: #ffffff;
+    --popover: #1f1f1f;
+    --popover-foreground: #ffffff;
+    --primary: #fcb913;
+    --primary-foreground: #0a0a0a;
+    --secondary: #2e2e2e;
+    --secondary-foreground: #ffffff;
+    --muted: #1f1f1f;
+    --muted-foreground: #a3a3a3;
+    --accent: #2e2e2e;
+    --accent-foreground: #ffffff;
+    --destructive: #dc2626;
+    --destructive-foreground: #ffffff;
+    --border: #2e2e2e;
+    --input: #3d3d3d;
+    --ring: #fcb913;
+    --chart-1: #fcb913;
+    --chart-2: #ffffff;
+    --chart-3: #60a5fa;
+    --chart-4: #4ade80;
+    --chart-5: #a3a3a3;
+    --sidebar: #000000;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #fcb913;
+    --sidebar-primary-foreground: #0a0a0a;
+    --sidebar-accent: #1f1f1f;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #1f1f1f;
+    --sidebar-ring: #fcb913;
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+    }
+}
+
+@utility tabular {
+    /* Times and marks never "jump" as digits change. */
+    font-variant-numeric: tabular-nums;
+}

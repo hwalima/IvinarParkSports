@@ -1,0 +1,162 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\Role;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreUserRequest;
+use App\Http\Requests\Admin\UpdateUserRequest;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * Staff accounts. There is no public registration: the Meet Director (or a
+ * Super Admin) creates every official's account here and assigns roles.
+ */
+class UserController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $search = $request->string('search')->trim()->toString();
+
+        $users = User::query()
+            ->with('roles:id,name')
+            ->when($search !== '', fn ($query) => $query->where(function ($query) use ($search) {
+                $query->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
+            }))
+            ->orderBy('name')
+            ->paginate(50)
+            ->withQueryString()
+            ->through(fn (User $user) => $this->present($user));
+
+        return Inertia::render('admin/users/Index', [
+            'users' => $users,
+            'filters' => ['search' => $search],
+        ]);
+    }
+
+    public function create(Request $request): Response
+    {
+        return Inertia::render('admin/users/Create', [
+            'roles' => $this->assignableRoles($request->user()),
+        ]);
+    }
+
+    public function store(StoreUserRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+
+        $user = User::query()->create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'phone' => $data['phone'] ?? null,
+            'password' => $data['password'],
+        ]);
+        $user->forceFill(['email_verified_at' => now()])->save();
+        $user->syncRoles($data['roles']);
+
+        activity('users')
+            ->performedOn($user)
+            ->causedBy($request->user())
+            ->withProperties(['roles' => $data['roles']])
+            ->event('created')
+            ->log('Created staff account');
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Account created for :name.', ['name' => $user->name])]);
+
+        return to_route('admin.users.index');
+    }
+
+    public function edit(Request $request, User $user): Response
+    {
+        abort_if($user->isSuperAdmin() && ! $request->user()->isSuperAdmin(), 403);
+
+        $user->load('roles:id,name');
+
+        return Inertia::render('admin/users/Edit', [
+            'user' => $this->present($user),
+            'roles' => $this->assignableRoles($request->user()),
+        ]);
+    }
+
+    public function update(UpdateUserRequest $request, User $user): RedirectResponse
+    {
+        $data = $request->validated();
+        $user->load('roles:id,name');
+
+        $before = [
+            'roles' => $user->getRoleNames()->all(),
+            'is_active' => $user->is_active,
+        ];
+
+        $user->fill([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'phone' => $data['phone'] ?? null,
+        ]);
+
+        if (! empty($data['password'])) {
+            $user->password = $data['password'];
+        }
+
+        $user->is_active = (bool) $data['is_active'];
+        $user->save();
+        $user->syncRoles($data['roles']);
+
+        activity('users')
+            ->performedOn($user)
+            ->causedBy($request->user())
+            ->withProperties([
+                'before' => $before,
+                'after' => ['roles' => $data['roles'], 'is_active' => $user->is_active],
+                'password_reset' => ! empty($data['password']),
+            ])
+            ->event('updated')
+            ->log('Updated staff account');
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Saved :name.', ['name' => $user->name])]);
+
+        return to_route('admin.users.index');
+    }
+
+    /**
+     * Only a Super Admin can hand out the Super Admin role.
+     *
+     * @return list<array{value: string, label: string}>
+     */
+    private function assignableRoles(User $actor): array
+    {
+        $roles = [];
+
+        foreach (Role::cases() as $role) {
+            if ($role === Role::SuperAdmin && ! $actor->isSuperAdmin()) {
+                continue;
+            }
+
+            $roles[] = ['value' => $role->value, 'label' => $role->label()];
+        }
+
+        return $roles;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function present(User $user): array
+    {
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'phone' => $user->phone,
+            'is_active' => $user->is_active,
+            'two_factor_enabled' => $user->two_factor_confirmed_at !== null,
+            'last_login_at' => $user->last_login_at?->toIso8601String(),
+            'roles' => $user->roles->pluck('name')->all(),
+        ];
+    }
+}
