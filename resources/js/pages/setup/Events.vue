@@ -1,6 +1,22 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { ListChecks, Pencil, Plus, Trash2, Wind } from '@lucide/vue';
+import {
+    ListChecks,
+    MapPin,
+    Medal,
+    MoveHorizontal,
+    MoveVertical,
+    Pencil,
+    Plus,
+    Ruler,
+    Target,
+    Timer,
+    Trash2,
+    Trophy,
+    Users,
+    Wind,
+} from '@lucide/vue';
+import type { Component } from 'vue';
 import { computed, ref } from 'vue';
 import ConfirmDialog from '@/components/arena/ConfirmDialog.vue';
 import EmptyState from '@/components/arena/EmptyState.vue';
@@ -89,6 +105,25 @@ const unitLabel: Record<string, string> = {
     points: 'Points',
 };
 
+const unitIcon: Record<string, Component> = {
+    time: Timer,
+    distance: Ruler,
+    height: MoveVertical,
+    points: Trophy,
+};
+
+const typeIcons: Record<string, Component> = {
+    track: Timer,
+    relay: Users,
+    horizontal_jump: MoveHorizontal,
+    vertical_jump: MoveVertical,
+    throw: Target,
+};
+
+function typeIcon(type: string): Component {
+    return typeIcons[type] ?? Medal;
+}
+
 /* ---------- create / edit ---------- */
 const open = ref(false);
 const formKey = ref(0);
@@ -153,80 +188,114 @@ function askDelete(event: EventDefinition): void {
                 class="animate-rise"
                 :style="{ '--i': g + 2 }"
             >
-                <h2
-                    class="mb-3 flex items-center gap-3 text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase"
-                >
-                    {{ group.label }}
-                    <span class="h-px flex-1 bg-border" />
-                    <span class="tabular">{{ group.events.length }}</span>
+                <h2 class="mb-4 flex items-center gap-3">
+                    <span
+                        class="grid size-9 place-items-center rounded-xl bg-ink text-gold shadow-sm ring-1 ring-gold/30"
+                    >
+                        <component :is="typeIcon(group.value)" class="size-4" />
+                    </span>
+                    <span
+                        class="font-display text-xl font-bold tracking-wide uppercase"
+                        >{{ group.label }}</span
+                    >
+                    <span
+                        class="h-px flex-1 bg-gradient-to-r from-border to-transparent"
+                    />
+                    <span
+                        class="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground tabular"
+                        >{{ group.events.length }}</span
+                    >
                 </h2>
                 <TransitionGroup
                     tag="div"
-                    class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
-                    move-class="transition duration-500"
-                    enter-active-class="transition duration-300"
+                    class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
+                    move-class="transition duration-300"
+                    enter-active-class="transition duration-200"
                     enter-from-class="opacity-0 scale-95"
                 >
                     <article
                         v-for="event in group.events"
                         :key="event.id"
-                        class="group relative flex card-lift items-center gap-3 overflow-hidden rounded-xl border bg-card p-3"
-                        :class="{ 'opacity-60': !event.is_active }"
+                        class="group relative flex card-lift flex-col gap-3 overflow-hidden rounded-2xl border bg-card p-4"
+                        :class="{ 'opacity-60 grayscale': !event.is_active }"
                     >
+                        <!-- gold rule that draws in on hover -->
                         <span
-                            class="grid h-12 min-w-16 place-items-center rounded-lg px-2 font-display text-lg font-bold transition-colors"
-                            :class="
-                                event.is_active
-                                    ? 'bg-ink text-gold group-hover:bg-gold group-hover:text-ink'
-                                    : 'bg-muted text-muted-foreground'
-                            "
+                            class="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-gold via-gold/70 to-transparent transition-transform duration-500 group-hover:scale-x-100"
+                            aria-hidden="true"
+                        />
+                        <!-- big faded code in the corner -->
+                        <span
+                            class="pointer-events-none absolute -right-2 -bottom-4 font-display text-6xl font-black text-foreground/[0.04] transition-transform duration-500 select-none group-hover:-translate-x-1 group-hover:-translate-y-1"
+                            aria-hidden="true"
                             >{{ event.code }}</span
                         >
-                        <div class="min-w-0 flex-1">
-                            <div class="truncate font-medium">
-                                {{ event.name }}
-                            </div>
-                            <div
-                                class="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground"
+
+                        <div class="flex items-start justify-between gap-2">
+                            <span
+                                class="rounded-lg px-2.5 py-1 font-display text-xl leading-none font-bold transition-colors duration-300"
+                                :class="
+                                    event.is_active
+                                        ? 'bg-ink text-gold group-hover:bg-gold group-hover:text-ink'
+                                        : 'bg-muted text-muted-foreground'
+                                "
+                                >{{ event.code }}</span
                             >
-                                <span>{{ unitLabel[event.unit] }}</span>
-                                <span v-if="event.area_label"
-                                    >· {{ event.area_label }}</span
+                            <div
+                                class="-mt-1 -mr-1 flex gap-0.5 transition-all duration-200 md:translate-x-1 md:opacity-0 md:group-hover:translate-x-0 md:group-hover:opacity-100 md:focus-within:translate-x-0 md:focus-within:opacity-100"
+                            >
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    class="size-8"
+                                    :aria-label="`Edit ${event.code}`"
+                                    @click="openEvent(event)"
                                 >
-                                <span v-if="event.relay_legs"
-                                    >· {{ event.relay_legs }} legs</span
+                                    <Pencil class="size-4" />
+                                </Button>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    class="size-8 text-destructive hover:text-destructive"
+                                    :aria-label="`Delete ${event.code}`"
+                                    @click="askDelete(event)"
                                 >
-                                <span
-                                    v-if="event.wind_required"
-                                    class="inline-flex items-center gap-0.5 text-info"
-                                    ><Wind class="size-3" /> wind</span
-                                >
-                                <span v-if="!event.is_active"
-                                    >· switched off</span
-                                >
+                                    <Trash2 class="size-4" />
+                                </Button>
                             </div>
                         </div>
-                        <div
-                            class="flex shrink-0 flex-col gap-0.5 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100"
-                        >
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                class="size-8"
-                                :aria-label="`Edit ${event.code}`"
-                                @click="openEvent(event)"
+
+                        <div class="leading-snug font-medium">
+                            {{ event.name }}
+                        </div>
+
+                        <div class="mt-auto flex flex-wrap gap-1.5">
+                            <span class="chip">
+                                <component
+                                    :is="unitIcon[event.unit] ?? Timer"
+                                    class="size-3"
+                                />
+                                {{ unitLabel[event.unit] }}
+                            </span>
+                            <span v-if="event.area_label" class="chip">
+                                <MapPin class="size-3" />
+                                {{ event.area_label }}
+                            </span>
+                            <span v-if="event.relay_legs" class="chip">
+                                <Users class="size-3" />
+                                {{ event.relay_legs }} legs
+                            </span>
+                            <span
+                                v-if="event.wind_required"
+                                class="chip bg-info/10! text-info!"
                             >
-                                <Pencil class="size-4" />
-                            </Button>
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                class="size-8 text-destructive hover:text-destructive"
-                                :aria-label="`Delete ${event.code}`"
-                                @click="askDelete(event)"
+                                <Wind class="size-3" /> Wind
+                            </span>
+                            <span
+                                v-if="!event.is_active"
+                                class="chip bg-bad/10! text-bad!"
+                                >Switched off</span
                             >
-                                <Trash2 class="size-4" />
-                            </Button>
                         </div>
                     </article>
                 </TransitionGroup>

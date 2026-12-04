@@ -72,7 +72,7 @@ const canDelete = computed(
                 class="flex flex-col-reverse gap-2 border-t bg-muted/40 px-5 py-4 sm:flex-row sm:justify-end md:px-6"
             >
                 <Button variant="ghost" as-child>
-                    <Link :href="index()">Cancel</Link>
+                    <Link prefetch :href="index()">Cancel</Link>
                 </Button>
                 <Button :disabled="processing" data-test="update-user-button">
                     <Spinner v-if="processing" />

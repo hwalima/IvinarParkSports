@@ -95,6 +95,7 @@ const rightNavItems: NavItem[] = [];
                             >
                                 <nav class="-mx-3 space-y-1">
                                     <Link
+                                        prefetch
                                         v-for="item in mainNavItems"
                                         :key="item.title"
                                         :href="item.href"
@@ -136,7 +137,11 @@ const rightNavItems: NavItem[] = [];
                     </Sheet>
                 </div>
 
-                <Link :href="dashboard()" class="flex items-center gap-x-2">
+                <Link
+                    prefetch
+                    :href="dashboard()"
+                    class="flex items-center gap-x-2"
+                >
                     <AppLogo />
                 </Link>
 
@@ -152,6 +157,7 @@ const rightNavItems: NavItem[] = [];
                                 class="relative flex h-full items-center"
                             >
                                 <Link
+                                    prefetch
                                     :class="[
                                         navigationMenuTriggerStyle(),
                                         whenCurrentUrl(

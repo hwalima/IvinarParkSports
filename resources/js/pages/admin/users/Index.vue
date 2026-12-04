@@ -91,7 +91,7 @@ function askDelete(user: StaffUser): void {
         >
             <template #actions>
                 <Button as-child>
-                    <Link :href="create()"
+                    <Link prefetch :href="create()"
                         ><Plus class="size-4" /> Add user</Link
                     >
                 </Button>
@@ -186,7 +186,7 @@ function askDelete(user: StaffUser): void {
 
                 <div class="flex gap-1 sm:justify-end">
                     <Button variant="ghost" size="sm" as-child>
-                        <Link :href="edit(user.id)"
+                        <Link prefetch :href="edit(user.id)"
                             ><Pencil class="size-4" /> Edit</Link
                         >
                     </Button>

@@ -28,11 +28,15 @@ onUnmounted(() => clearTwoFactorAuthData());
 </script>
 
 <template>
-    <div v-if="canManageTwoFactor" class="space-y-6">
+    <div v-if="canManageTwoFactor" class="grid gap-6">
         <Heading
             variant="small"
             title="Two-factor authentication"
-            description="Manage your two-factor authentication settings"
+            :description="
+                twoFactorEnabled
+                    ? 'On. Signing in asks for a code from your phone.'
+                    : 'Off. Turn it on so a stolen password is not enough to sign in.'
+            "
         />
 
         <div

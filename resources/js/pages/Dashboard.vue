@@ -262,6 +262,7 @@ const upcoming = [
                         </h2>
                     </div>
                     <Link
+                        prefetch
                         v-if="canMeets"
                         :href="meetsIndex()"
                         class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline"
@@ -277,6 +278,7 @@ const upcoming = [
             class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5"
         >
             <Link
+                prefetch
                 v-for="(tile, i) in tiles"
                 :key="tile.key"
                 :href="tile.href"

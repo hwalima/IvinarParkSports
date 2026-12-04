@@ -1,4 +1,4 @@
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
 import { initializeTheme } from '@/composables/useAppearance';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
@@ -32,7 +32,24 @@ void createInertiaApp({
     },
     progress: {
         color: '#fcb913',
+        delay: 150,
     },
+    defaults: {
+        prefetch: {
+            // Fresh for 10s, then shown instantly while it refreshes in the
+            // background for up to a minute.
+            cacheFor: ['10s', '1m'],
+            hoverDelay: 40,
+        },
+    },
+});
+
+// Anything saved (create, update, delete) can change what other pages show,
+// so prefetched pages are thrown away after every non-GET request.
+router.on('finish', (event) => {
+    if (event.detail.visit.method !== 'get') {
+        router.flushAll();
+    }
 });
 
 // This will set light / dark mode on page load...

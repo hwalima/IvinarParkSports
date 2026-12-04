@@ -122,7 +122,7 @@ const groups = computed<NavGroup[]>(() =>
             <SidebarMenu>
                 <SidebarMenuItem>
                     <SidebarMenuButton size="lg" as-child>
-                        <Link :href="dashboard()">
+                        <Link prefetch :href="dashboard()">
                             <AppLogo />
                         </Link>
                     </SidebarMenuButton>

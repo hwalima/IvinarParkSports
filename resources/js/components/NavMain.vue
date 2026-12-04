@@ -35,7 +35,7 @@ function active(item: NavLink): boolean {
                     :tooltip="item.title"
                     class="transition-all duration-200 data-[active=true]:font-semibold data-[active=true]:shadow-[inset_3px_0_0_var(--color-gold)]"
                 >
-                    <Link :href="item.href">
+                    <Link prefetch :href="item.href">
                         <component :is="item.icon" />
                         <span>{{ item.title }}</span>
                     </Link>

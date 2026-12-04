@@ -24,6 +24,7 @@ defineProps<{ page: Paginated<unknown>; noun?: string }>();
                 as-child
             >
                 <Link
+                    prefetch
                     :href="page.prev_page_url ?? '#'"
                     preserve-scroll
                     preserve-state
@@ -41,6 +42,7 @@ defineProps<{ page: Paginated<unknown>; noun?: string }>();
                 as-child
             >
                 <Link
+                    prefetch
                     :href="page.next_page_url ?? '#'"
                     preserve-scroll
                     preserve-state

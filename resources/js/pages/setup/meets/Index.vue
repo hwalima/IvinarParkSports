@@ -117,6 +117,7 @@ function countdown(meet: Meet): string {
             leave-active-class="absolute opacity-0 transition duration-200"
         >
             <Link
+                prefetch
                 v-for="(meet, i) in meets"
                 :key="meet.id"
                 :href="show(meet.id)"

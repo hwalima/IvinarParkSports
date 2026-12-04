@@ -223,14 +223,14 @@
 
 /* Staggered entrance: set style="--i: n" on list items. */
 @utility animate-rise {
-    animation: arena-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    animation-delay: calc(min(var(--i, 0), 16) * 40ms);
+    animation: arena-rise 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(min(var(--i, 0), 8) * 22ms);
 }
 
 /* Gold rule that sweeps in under a title. */
 @utility animate-sweep {
     transform-origin: left;
-    animation: arena-sweep 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
+    animation: arena-sweep 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s both;
 }
 
 /* Hover lift for cards and tiles. */
@@ -277,4 +277,17 @@
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
     }
+}
+
+/* Small rounded label used for event and record details. */
+@utility chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 9999px;
+    background-color: var(--color-muted);
+    padding: 0.125rem 0.5rem;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-muted-foreground);
 }

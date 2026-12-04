@@ -119,7 +119,7 @@ const statusStyle: Record<ImportRow['status'], string> = {
         >
             <template #actions>
                 <Button variant="ghost" as-child>
-                    <Link :href="index()"
+                    <Link prefetch :href="index()"
                         ><ArrowLeft class="size-4" /> Athletes</Link
                     >
                 </Button>
@@ -470,7 +470,7 @@ const statusStyle: Record<ImportRow['status'], string> = {
                     </p>
                     <div class="flex shrink-0 gap-2">
                         <Button variant="outline" as-child>
-                            <Link :href="importMethod()"
+                            <Link prefetch :href="importMethod()"
                                 ><RotateCcw class="size-4" /> Start again</Link
                             >
                         </Button>

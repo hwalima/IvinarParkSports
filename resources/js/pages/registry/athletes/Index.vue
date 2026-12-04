@@ -115,7 +115,7 @@ function askDelete(athlete: Athlete): void {
         >
             <template #actions>
                 <Button variant="outline" as-child>
-                    <Link :href="importMethod()"
+                    <Link prefetch :href="importMethod()"
                         ><FileSpreadsheet class="size-4" /> Import from
                         Excel</Link
                     >
@@ -327,7 +327,7 @@ function askDelete(athlete: Athlete): void {
         >
             <template v-if="!filtered">
                 <Button as-child
-                    ><Link :href="importMethod()"
+                    ><Link prefetch :href="importMethod()"
                         ><FileSpreadsheet class="size-4" /> Import from
                         Excel</Link
                     ></Button

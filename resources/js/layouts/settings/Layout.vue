@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import Heading from '@/components/Heading.vue';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
+import { Palette, ShieldCheck, UserRound } from '@lucide/vue';
+import PageHeader from '@/components/arena/PageHeader.vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
@@ -10,18 +9,24 @@ import { edit as editProfile } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
 import type { NavItem } from '@/types';
 
-const sidebarNavItems: NavItem[] = [
+const items: (NavItem & { hint: string })[] = [
     {
         title: 'Profile',
+        hint: 'Name and email',
         href: editProfile(),
+        icon: UserRound,
     },
     {
         title: 'Security',
+        hint: 'Password and two-factor',
         href: editSecurity(),
+        icon: ShieldCheck,
     },
     {
         title: 'Appearance',
+        hint: 'Light, dark or system',
         href: editAppearance(),
+        icon: Palette,
     },
 ];
 
@@ -29,43 +34,57 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
 </script>
 
 <template>
-    <div class="px-4 py-6">
-        <Heading
+    <div class="flex flex-col gap-6 p-4 md:p-6">
+        <PageHeader
+            eyebrow="Your account"
             title="Settings"
-            description="Manage your profile and account settings"
+            description="Your profile, how you sign in, and how ARENA looks on this device."
         />
 
-        <div class="flex flex-col lg:flex-row lg:space-x-12">
-            <aside class="w-full max-w-xl lg:w-48">
-                <nav
-                    class="flex flex-col space-y-1 space-x-0"
-                    aria-label="Settings"
+        <div class="grid gap-6 lg:grid-cols-[15rem_1fr]">
+            <nav
+                aria-label="Settings"
+                class="-mx-4 flex animate-rise [scrollbar-width:none] gap-2 overflow-x-auto px-4 [--i:1] lg:mx-0 lg:flex-col lg:self-start lg:px-0 [&::-webkit-scrollbar]:hidden"
+            >
+                <Link
+                    v-for="item in items"
+                    :key="toUrl(item.href)"
+                    prefetch
+                    :href="item.href"
+                    class="group relative flex shrink-0 items-center gap-3 rounded-xl border px-3 py-2.5 transition-all duration-200 hover:border-gold/50 hover:bg-muted/50"
+                    :class="
+                        isCurrentOrParentUrl(item.href)
+                            ? 'border-gold/60 bg-gold/10 shadow-[inset_3px_0_0_var(--color-gold)]'
+                            : 'bg-card'
+                    "
                 >
-                    <Button
-                        v-for="item in sidebarNavItems"
-                        :key="toUrl(item.href)"
-                        variant="ghost"
-                        :class="[
-                            'w-full justify-start',
-                            { 'bg-muted': isCurrentOrParentUrl(item.href) },
-                        ]"
-                        as-child
+                    <span
+                        class="grid size-9 place-items-center rounded-lg transition-colors duration-200"
+                        :class="
+                            isCurrentOrParentUrl(item.href)
+                                ? 'bg-gold text-ink'
+                                : 'bg-muted text-muted-foreground group-hover:text-foreground'
+                        "
                     >
-                        <Link :href="item.href">
-                            <component :is="item.icon" class="h-4 w-4" />
-                            {{ item.title }}
-                        </Link>
-                    </Button>
-                </nav>
-            </aside>
+                        <component :is="item.icon" class="size-4" />
+                    </span>
+                    <span class="flex flex-col">
+                        <span class="text-sm font-semibold">{{
+                            item.title
+                        }}</span>
+                        <span
+                            class="hidden text-xs text-muted-foreground lg:block"
+                            >{{ item.hint }}</span
+                        >
+                    </span>
+                </Link>
+            </nav>
 
-            <Separator class="my-6 lg:hidden" />
-
-            <div class="flex-1 md:max-w-2xl">
-                <section class="max-w-xl space-y-12">
-                    <slot />
-                </section>
-            </div>
+            <section
+                class="grid max-w-3xl content-start gap-6 [&>*:not(.sr-only)]:animate-rise [&>*:not(.sr-only)]:rounded-2xl [&>*:not(.sr-only)]:border [&>*:not(.sr-only)]:bg-card [&>*:not(.sr-only)]:p-5 md:[&>*:not(.sr-only)]:p-6 [&>*:nth-child(2)]:[--i:2] [&>*:nth-child(3)]:[--i:3]"
+            >
+                <slot />
+            </section>
         </div>
     </div>
 </template>
