@@ -1,7 +1,7 @@
 ---
 # cPanel Git Version Control runs this after "Update from Remote" /
-# "Deploy HEAD Commit". Deploy the `production` branch (built by GitHub
-# Actions), never `main`. See docs/DEPLOY.md.
+# "Deploy HEAD Commit". Deploy the `production` branch (built by
+# deploy/build-production.sh), never `main`. See docs/DEPLOY.md.
 deployment:
     tasks:
         - /bin/bash ./deploy/cpanel-deploy.sh

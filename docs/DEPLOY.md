@@ -1,10 +1,11 @@
 # Deploying to sports.ivinarpark.academy (cPanel)
 
 The online copy of ARENA runs on shared cPanel hosting. The host only needs
-PHP: GitHub builds everything else.
+PHP: the dev PC builds everything else and pushes it to GitHub. No GitHub
+Actions are involved, so a locked Actions/billing account does not block deploys.
 
 ```
-push to main ──► GitHub "tests" ──► "build production" ──► production branch
+dev PC: push main ──► bash deploy/build-production.sh ──► production branch
                                                                │
             cPanel Git Version Control  ◄── Update from Remote ┘
                      │
@@ -14,7 +15,7 @@ push to main ──► GitHub "tests" ──► "build production" ──► pro
 ```
 
 - **`main`**: source code. Never deploy it directly, because it has no `vendor/` and no built assets.
-- **`production`**: built by `.github/workflows/build-production.yml` after the tests pass. It holds `vendor/` (without dev packages) and `public/build`.
+- **`production`**: built on the dev PC by `deploy/build-production.sh`. It holds `vendor/` (without dev packages) and `public/build`. The workflow `.github/workflows/build-production.yml` does the same on GitHub, but only if Actions are available on the account.
 - **`~/arena`**: the app itself, outside the web root, so `.env`, logs and uploads can never be downloaded.
 - **`~/public_html/sports`**: the subdomain's document root. It holds only the public files and a small `index.php` that starts the app in `~/arena`.
 
@@ -26,9 +27,15 @@ In **cPanel › MultiPHP Manager**, set `sports.ivinarpark.academy` to **PHP 8.3
 
 In **MultiPHP INI Editor**, check that these extensions are on: `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `zip`, `gd`, `intl` and `bcmath`.
 
-### 2. Build the production branch once
+### 2. Build the production branch
 
-On GitHub, open **Actions › build production › Run workflow** (on `main`). After that it runs by itself after every green test run on `main`. Check that a `production` branch appears.
+On the dev PC, in Git Bash in the project folder, with `main` committed and pushed:
+
+```bash
+bash deploy/build-production.sh
+```
+
+It exports the committed code, builds the front end, installs Composer packages without dev dependencies, commits the result to `production` and pushes it. It refuses to run with uncommitted changes, so only committed code is deployed.
 
 ### 3. Clone it in cPanel
 
@@ -99,8 +106,8 @@ Use `ea-php84` in place of `ea-php83` if that is what MultiPHP shows.
 
 ## Every release after that
 
-1. Push to `main`.
-2. Wait for **tests** and then **build production** to go green on GitHub.
+1. Push to `main`. The pre-push hook runs the full checks and tests.
+2. Run `bash deploy/build-production.sh`.
 3. In cPanel › Git Version Control › Manage › **Pull or Deploy**:
     1. **Update from Remote**
     2. **Deploy HEAD Commit**
