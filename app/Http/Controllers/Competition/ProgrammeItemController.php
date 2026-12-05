@@ -13,8 +13,10 @@ use App\Models\ProgrammeItem;
 use App\Models\Round;
 use App\Models\StartPosition;
 use App\Models\Unit;
+use App\Results\FieldSettings;
 use App\Services\Competition\HeatBuilder;
 use App\Services\Entries\BibAllocator;
+use App\Support\Marks;
 use App\Support\ProgrammePresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -113,6 +115,10 @@ class ProgrammeItemController extends Controller
                 'qualify_by_time' => $round?->qualify_by_time,
                 'started' => $item->hasStarted(),
             ],
+            'field' => FieldSettings::kind($item->discipline->type) === null ? null : [
+                'kind' => FieldSettings::kind($item->discipline->type),
+                ...FieldSettings::rules($item->discipline->code, (array) ($round?->settings['field'] ?? [])),
+            ],
         ]);
     }
 
@@ -158,6 +164,58 @@ class ProgrammeItemController extends Controller
         $this->toast($data['mode'] === HeatBuilder::MODE_FLIGHTS
             ? trans_choice('{1} Drew the competition order.|[2,*] Drew :count flights.', $count)
             : trans_choice('{1} Drew the final.|[2,*] Drew :count heats.', $count));
+
+        return back();
+    }
+
+    /**
+     * Field rules for the round: attempts, the cut to the top N, and the
+     * bar for vertical jumps (blueprint §7.6).
+     */
+    public function fieldRules(Request $request, Event $event, ProgrammeItem $programmeItem): RedirectResponse
+    {
+        $programmeItem->loadMissing('discipline');
+        $kind = FieldSettings::kind($programmeItem->discipline->type);
+        abort_if($kind === null, 404);
+
+        $round = $programmeItem->rounds()->first();
+        if ($round === null) {
+            throw ValidationException::withMessages(['rounds' => __('Draw the competition order first.')]);
+        }
+
+        $data = $request->validate($kind === FieldSettings::VERTICAL ? [
+            // Typed as people say them: "1.20" m and 5 cm.
+            'start_height' => ['required', 'string', 'max:10'],
+            'increment' => ['required', 'integer', 'min:1', 'max:50'],
+            'jump_off' => ['boolean'],
+        ] : [
+            'rounds' => ['required', 'integer', 'min:1', 'max:6'],
+            'cut' => ['required', 'integer', 'min:1', 'lte:rounds'],
+            'finalists' => ['required', 'integer', 'min:1', 'max:12'],
+        ], [
+            'cut.lte' => __('The cut must come on or before the last round.'),
+        ]);
+
+        if ($kind === FieldSettings::VERTICAL) {
+            $start = Marks::parse((string) $data['start_height'], 'height');
+            if ($start === null || $start < 500 || $start > 7000) {
+                throw ValidationException::withMessages(['start_height' => __('Type the start height in metres, like 1.20.')]);
+            }
+            $data['start_height'] = $start;
+            $data['increment'] = (int) $data['increment'] * 10;
+        }
+
+        $started = $programmeItem->hasStarted();
+        $current = FieldSettings::rules($programmeItem->discipline->code, (array) ($round->settings['field'] ?? []));
+        if ($started && $kind === FieldSettings::HORIZONTAL && ((int) $data['rounds'] < $current['rounds'] || (int) $data['cut'] !== $current['cut'])) {
+            throw ValidationException::withMessages(['rounds' => __('The competition has started: you can add rounds, but not remove them or move the cut.')]);
+        }
+
+        $round->settings = ['field' => FieldSettings::rules($programmeItem->discipline->code, [...$current, ...$data])] + (array) $round->settings;
+        $round->save();
+        $round->units()->increment('seq');
+
+        $this->toast(__('Field rules saved.'));
 
         return back();
     }

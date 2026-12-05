@@ -6,6 +6,7 @@ import {
     LayoutGrid,
     ListChecks,
     MapPinned,
+    Ruler,
     CalendarRange,
     UserRound,
     Users,
@@ -28,6 +29,7 @@ import { index as usersIndex } from '@/routes/admin/users';
 import { index as athletesIndex } from '@/routes/registry/athletes';
 import { index as organisationsIndex } from '@/routes/registry/organisations';
 import { index as eventsIndex } from '@/routes/events';
+import { index as judgeIndex } from '@/routes/judge';
 import { index as meetsIndex } from '@/routes/meets';
 import { index as disciplinesIndex } from '@/routes/setup/disciplines';
 import { show as venueShow } from '@/routes/setup/venue';
@@ -86,6 +88,12 @@ const allGroups: NavGroup[] = [
                     'entries.manage-own-school',
                     'competition.manage',
                 ],
+            },
+            {
+                title: 'Judge pad',
+                href: judgeIndex(),
+                icon: Ruler,
+                permission: 'results.enter-field',
             },
         ],
     },
