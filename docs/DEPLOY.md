@@ -34,8 +34,8 @@ On GitHub, open **Actions › build production › Run workflow** (on `main`). A
 
 1. **cPanel › Git Version Control › Create**.
 2. Fill in the form:
-   - **Clone URL:** `https://github.com/hwalima/IvinarParkSports.git`. The repository is public, so no token is needed. If it is ever made private, use an SSH deploy key (cPanel › SSH Access) and the `git@github.com:` URL.
-   - **Repository path:** `repositories/IvinarParkSports`
+    - **Clone URL:** `https://github.com/hwalima/IvinarParkSports.git`. The repository is public, so no token is needed. If it is ever made private, use an SSH deploy key (cPanel › SSH Access) and the `git@github.com:` URL.
+    - **Repository path:** `repositories/IvinarParkSports`
 3. After it clones, open **Manage**, switch **Checked-Out Branch** to `production`, then **Pull or Deploy › Deploy HEAD Commit**.
 
 The first deploy copies the files and then stops with "`.env` does not exist yet". That is expected.
@@ -102,8 +102,8 @@ Use `ea-php84` in place of `ea-php83` if that is what MultiPHP shows.
 1. Push to `main`.
 2. Wait for **tests** and then **build production** to go green on GitHub.
 3. In cPanel › Git Version Control › Manage › **Pull or Deploy**:
-   1. **Update from Remote**
-   2. **Deploy HEAD Commit**
+    1. **Update from Remote**
+    2. **Deploy HEAD Commit**
 
 The site goes into maintenance mode for a few seconds while the files are swapped and migrations run. `~/arena/BUILD` names the commit that is live.
 
