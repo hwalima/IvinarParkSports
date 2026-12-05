@@ -14,6 +14,7 @@ use App\Models\Round;
 use App\Models\StartPosition;
 use App\Models\Unit;
 use App\Results\FieldSettings;
+use App\Results\TrackSettings;
 use App\Services\Competition\HeatBuilder;
 use App\Services\Entries\BibAllocator;
 use App\Support\Marks;
@@ -119,6 +120,9 @@ class ProgrammeItemController extends Controller
                 'kind' => FieldSettings::kind($item->discipline->type),
                 ...FieldSettings::rules($item->discipline->code, (array) ($round?->settings['field'] ?? [])),
             ],
+            'track' => TrackSettings::isTrack($item->discipline->type)
+                ? TrackSettings::rules((array) ($round?->settings['track'] ?? []))
+                : null,
         ]);
     }
 
@@ -216,6 +220,38 @@ class ProgrammeItemController extends Controller
         $round->units()->increment('seq');
 
         $this->toast(__('Field rules saved.'));
+
+        return back();
+    }
+
+    /**
+     * How the heats are hand-timed: by lane or by finishing place, and how
+     * many watches per lane (blueprint §7.5). Locked once a heat starts.
+     */
+    public function trackRules(Request $request, Event $event, ProgrammeItem $programmeItem): RedirectResponse
+    {
+        $programmeItem->loadMissing('discipline');
+        abort_unless(TrackSettings::isTrack($programmeItem->discipline->type), 404);
+
+        $round = $programmeItem->rounds()->first();
+        if ($round === null) {
+            throw ValidationException::withMessages(['watches' => __('Draw the heats first.')]);
+        }
+
+        $data = $request->validate([
+            'mode' => ['nullable', Rule::in([TrackSettings::LANE, TrackSettings::PLACE])],
+            'watches' => ['required', 'integer', 'min:1', 'max:3'],
+        ]);
+
+        if ($programmeItem->hasStarted()) {
+            throw ValidationException::withMessages(['watches' => __('A heat has started, so the timing rules are locked.')]);
+        }
+
+        $round->settings = ['track' => TrackSettings::rules($data)] + (array) $round->settings;
+        $round->save();
+        $round->units()->increment('seq');
+
+        $this->toast(__('Timing rules saved.'));
 
         return back();
     }

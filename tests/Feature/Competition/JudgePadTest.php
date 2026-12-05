@@ -101,7 +101,7 @@ class JudgePadTest extends TestCase
         $items = array_map(fn (array $item) => $item + ['uuid' => (string) Str::uuid(), 'unit' => $unit->id, 'type' => 'attempt'], $items);
 
         return $this->actingAs($as ?? $this->judge)
-            ->postJson(route('judge.sync'), ['client_id' => 'test-pad', 'items' => $items])
+            ->postJson(route('results.sync'), ['client_id' => 'test-pad', 'items' => $items])
             ->assertOk()
             ->json('results');
     }
@@ -130,7 +130,7 @@ class JudgePadTest extends TestCase
         $coach = tap(User::factory()->create(), fn (User $u) => $u->assignRole(Role::TeamManager->value));
 
         $this->actingAs($coach)->get(route('judge.pad', $unit))->assertForbidden();
-        $this->actingAs($coach)->postJson(route('judge.sync'), ['items' => [['unit' => $unit->id]]])->assertForbidden();
+        $this->actingAs($coach)->postJson(route('results.sync'), ['items' => [['unit' => $unit->id]]])->assertForbidden();
     }
 
     public function test_track_units_are_not_judged_here(): void

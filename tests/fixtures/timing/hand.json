@@ -1,0 +1,52 @@
+[
+    {
+        "name": "one watch is read up to the next tenth",
+        "watches": [12310],
+        "expected": { "time": 12400, "rule": "single" }
+    },
+    {
+        "name": "an exact tenth stays",
+        "watches": [12300, null, null],
+        "expected": { "time": 12300, "rule": "single" }
+    },
+    {
+        "name": "three watches that agree",
+        "watches": [12310, 12340, 12400],
+        "expected": { "time": 12400, "rule": "agree" }
+    },
+    {
+        "name": "two of three agree",
+        "watches": [12310, 12390, 12520],
+        "expected": { "time": 12400, "rule": "majority" }
+    },
+    {
+        "name": "two agree on the faster time",
+        "watches": [12550, 12210, 12280],
+        "expected": { "time": 12300, "rule": "majority" }
+    },
+    {
+        "name": "all three differ: the middle time",
+        "watches": [12210, 12560, 12350],
+        "expected": { "time": 12400, "rule": "middle" }
+    },
+    {
+        "name": "two watches that differ: the slower",
+        "watches": [12210, null, 12450],
+        "expected": { "time": 12500, "rule": "slower" }
+    },
+    {
+        "name": "two watches that agree after reading",
+        "watches": [12210, 12290],
+        "expected": { "time": 12300, "rule": "agree" }
+    },
+    {
+        "name": "no watches",
+        "watches": [null, null, null],
+        "expected": { "time": null, "rule": "none" }
+    },
+    {
+        "name": "minutes are read the same way",
+        "watches": [125010, 125040, 125120],
+        "expected": { "time": 125100, "rule": "majority" }
+    }
+]

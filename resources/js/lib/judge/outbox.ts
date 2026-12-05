@@ -1,6 +1,6 @@
 import Dexie from 'dexie';
 import type { Table } from 'dexie';
-import { sync as syncRoute } from '@/routes/judge';
+import { sync as syncRoute } from '@/routes/results';
 
 /**
  * The judge pad's outbox (blueprint §9.1, P3 offline first).
@@ -30,7 +30,49 @@ export type HeightsChange = {
     heights: number[];
 };
 
-export type Change = AttemptChange | HeightsChange;
+/* Track (blueprint §7.5). Times are ms on the server's clock. */
+export type StartChange = {
+    type: 'start';
+    at: number;
+    source?: 'button' | 'audio';
+};
+
+export type RecallChange = { type: 'recall'; start: string };
+
+export type StopChange = {
+    type: 'stop';
+    target: 'lane' | 'place';
+    target_no: number;
+    watch_no: number;
+    at?: number;
+    time?: string;
+    void?: boolean;
+    supersedes?: string | null;
+};
+
+export type AthleteChange = {
+    type: 'athlete';
+    athlete: number;
+    status: 'ok' | 'dns' | 'dnf' | 'dq';
+    dq_rule?: string | null;
+    warned?: boolean;
+    time?: string | null;
+    supersedes?: string | null;
+};
+
+export type WindChange = { type: 'wind'; wind: string };
+
+export type FinishChange = { type: 'finish'; order: number[] };
+
+export type TrackChange =
+    | StartChange
+    | RecallChange
+    | StopChange
+    | AthleteChange
+    | WindChange
+    | FinishChange;
+
+export type Change = AttemptChange | HeightsChange | TrackChange;
 
 export type OutboxItem = Change & {
     uuid: string;

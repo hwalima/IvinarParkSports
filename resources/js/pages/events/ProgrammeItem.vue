@@ -3,6 +3,7 @@ import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
     CalendarClock,
     CircleSlash,
+    ClipboardCheck,
     Clock,
     FileDown,
     Flag,
@@ -13,6 +14,7 @@ import {
     Ruler,
     Settings2,
     Shuffle,
+    Timer,
     Trash2,
     Trophy,
     UserPlus,
@@ -36,6 +38,7 @@ import * as entryRoutes from '@/routes/events/entries';
 import * as programmeRoutes from '@/routes/events/programme';
 import * as heatRoutes from '@/routes/events/programme/heats';
 import { pad as judgePad } from '@/routes/judge';
+import { pad as trackPad } from '@/routes/track';
 import type {
     CompetitionEvent,
     CompetitionRound,
@@ -59,6 +62,7 @@ const props = defineProps<{
     round: CompetitionRound | null;
     draw: DrawSettings;
     field: FieldRules | null;
+    track: TrackRules | null;
 }>();
 
 type FieldRules = {
@@ -71,10 +75,25 @@ type FieldRules = {
     jump_off: boolean;
 };
 
+type TrackRules = { mode: 'lane' | 'place' | null; watches: number };
+
 const page = usePage();
 const canJudge = computed(
     () => page.props.auth.can?.['results.enter-field'] === true,
 );
+const canStart = computed(
+    () => page.props.auth.can?.['results.start'] === true,
+);
+const canTime = computed(
+    () => page.props.auth.can?.['results.enter-track'] === true,
+);
+const trackOpen = ref(false);
+const trackKey = ref(0);
+
+function openTrackRules(): void {
+    trackKey.value++;
+    trackOpen.value = true;
+}
 const fieldOpen = ref(false);
 const fieldKey = ref(0);
 
@@ -685,6 +704,36 @@ const modeHelp: Record<DrawMode, string> = {
                         </Button>
                     </div>
 
+                    <div
+                        v-if="track"
+                        class="flex animate-rise flex-wrap items-center gap-3 rounded-2xl border bg-card p-3 pl-4"
+                    >
+                        <Timer class="size-5 text-gold" />
+                        <span class="text-sm">
+                            Hand timing by
+                            <b>{{
+                                track.mode === 'place'
+                                    ? 'finishing place'
+                                    : track.mode === 'lane'
+                                      ? 'lane'
+                                      : 'lane when every athlete has one'
+                            }}</b>
+                            ·
+                            <b>{{ track.watches }}</b>
+                            {{ track.watches === 1 ? 'watch' : 'watches' }}
+                            each
+                        </span>
+                        <Button
+                            v-if="can.competition && !draw.started"
+                            variant="ghost"
+                            size="sm"
+                            class="ml-auto"
+                            @click="openTrackRules"
+                        >
+                            <Settings2 class="size-4" /> Timing rules
+                        </Button>
+                    </div>
+
                     <div class="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
                         <article
                             v-for="(unit, u) in round.units"
@@ -714,6 +763,41 @@ const modeHelp: Record<DrawMode, string> = {
                                     >
                                         <Ruler class="size-3.5" /> Judge
                                     </Link>
+                                    <template v-if="track">
+                                        <Link
+                                            v-if="canStart"
+                                            :href="
+                                                trackPad([unit.id, 'starter'])
+                                            "
+                                            class="inline-flex size-8 items-center justify-center rounded-full bg-white/10 transition hover:bg-gold hover:text-ink active:scale-95"
+                                            title="Starter"
+                                            aria-label="Starter pad"
+                                        >
+                                            <Flag class="size-3.5" />
+                                        </Link>
+                                        <Link
+                                            v-if="canTime"
+                                            :href="
+                                                trackPad([
+                                                    unit.id,
+                                                    'timekeeper',
+                                                ])
+                                            "
+                                            class="inline-flex size-8 items-center justify-center rounded-full bg-white/10 transition hover:bg-gold hover:text-ink active:scale-95"
+                                            title="Timekeeper"
+                                            aria-label="Timekeeper pad"
+                                        >
+                                            <Timer class="size-3.5" />
+                                        </Link>
+                                        <Link
+                                            v-if="canTime"
+                                            :href="trackPad([unit.id, 'desk'])"
+                                            class="inline-flex h-8 items-center gap-1.5 rounded-full bg-gold px-3 font-semibold text-ink transition hover:brightness-110 active:scale-95"
+                                        >
+                                            <ClipboardCheck class="size-3.5" />
+                                            Desk
+                                        </Link>
+                                    </template>
                                 </span>
                             </header>
                             <ol class="divide-y">
@@ -977,6 +1061,59 @@ const modeHelp: Record<DrawMode, string> = {
                     :default-value="field.jump_off"
                 />
             </template>
+        </template>
+    </FormDialog>
+
+    <!-- Track timing rules -->
+    <FormDialog
+        v-if="track"
+        v-model:open="trackOpen"
+        :form-key="trackKey"
+        title="Timing rules"
+        description="How the timekeepers share the work. Locked once the first heat starts."
+        :form="programmeRoutes.trackRules.form([event.id, item.id])"
+    >
+        <template #default="{ errors }">
+            <div class="grid grid-cols-2 gap-3">
+                <FormField
+                    label="Time by"
+                    for="track-mode"
+                    :error="errors.mode"
+                >
+                    <NativeSelect
+                        id="track-mode"
+                        name="mode"
+                        :options="[
+                            { value: '', label: 'Automatic' },
+                            { value: 'lane', label: 'Lane' },
+                            { value: 'place', label: 'Finishing place' },
+                        ]"
+                        :default-value="track.mode ?? ''"
+                    />
+                </FormField>
+                <FormField
+                    label="Watches each"
+                    for="track-watches"
+                    :error="errors.watches"
+                >
+                    <NativeSelect
+                        id="track-watches"
+                        name="watches"
+                        :options="
+                            [1, 2, 3].map((n) => ({
+                                value: String(n),
+                                label: String(n),
+                            }))
+                        "
+                        :default-value="String(track.watches)"
+                    />
+                </FormField>
+            </div>
+            <p class="text-xs text-muted-foreground">
+                Automatic times by lane when every athlete has one, otherwise by
+                finishing place (distance races). With three watches the middle
+                time counts; with two, the slower one.
+            </p>
         </template>
     </FormDialog>
 

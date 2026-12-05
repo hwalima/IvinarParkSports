@@ -1,0 +1,62 @@
+[
+    {
+        "name": "fastest first",
+        "rows": {
+            "1": { "status": "ok", "time": 12500 },
+            "2": { "status": "ok", "time": 12300 },
+            "3": { "status": "ok", "time": 12800 }
+        },
+        "finish": [],
+        "expected": [
+            { "key": "2", "place": 1, "status": "ranked" },
+            { "key": "1", "place": 2, "status": "ranked" },
+            { "key": "3", "place": 3, "status": "ranked" }
+        ]
+    },
+    {
+        "name": "equal times share a place without a finishing order",
+        "rows": {
+            "1": { "status": "ok", "time": 12400 },
+            "2": { "status": "ok", "time": 12400 },
+            "3": { "status": "ok", "time": 12600 }
+        },
+        "finish": [],
+        "expected": [
+            { "key": "1", "place": 1, "status": "ranked" },
+            { "key": "2", "place": 1, "status": "ranked" },
+            { "key": "3", "place": 3, "status": "ranked" }
+        ]
+    },
+    {
+        "name": "the place judges split equal times",
+        "rows": {
+            "1": { "status": "ok", "time": 12400 },
+            "2": { "status": "ok", "time": 12400 },
+            "3": { "status": "ok", "time": 12600 }
+        },
+        "finish": ["2", "1", "3"],
+        "expected": [
+            { "key": "2", "place": 1, "status": "ranked" },
+            { "key": "1", "place": 2, "status": "ranked" },
+            { "key": "3", "place": 3, "status": "ranked" }
+        ]
+    },
+    {
+        "name": "codes come after, waiting athletes before them",
+        "rows": {
+            "1": { "status": "dns", "time": null },
+            "2": { "status": "ok", "time": 13000 },
+            "3": { "status": "dq", "time": 12000 },
+            "4": { "status": "ok", "time": null },
+            "5": { "status": "dnf", "time": null }
+        },
+        "finish": [],
+        "expected": [
+            { "key": "2", "place": 1, "status": "ranked" },
+            { "key": "4", "place": null, "status": "pending" },
+            { "key": "5", "place": null, "status": "dnf" },
+            { "key": "3", "place": null, "status": "dq" },
+            { "key": "1", "place": null, "status": "dns" }
+        ]
+    }
+]
