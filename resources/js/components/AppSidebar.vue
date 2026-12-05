@@ -1,0 +1,162 @@
+<script setup lang="ts">
+import { Link, usePage } from '@inertiajs/vue3';
+import {
+    Building2,
+    Medal,
+    LayoutGrid,
+    ListChecks,
+    MapPinned,
+    CalendarRange,
+    UserRound,
+    Users,
+} from '@lucide/vue';
+import { computed } from 'vue';
+import AppLogo from '@/components/AppLogo.vue';
+import NavMain from '@/components/NavMain.vue';
+import NavUser from '@/components/NavUser.vue';
+import {
+    Sidebar,
+    SidebarContent,
+    SidebarFooter,
+    SidebarHeader,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
+} from '@/components/ui/sidebar';
+import { dashboard } from '@/routes';
+import { index as usersIndex } from '@/routes/admin/users';
+import { index as athletesIndex } from '@/routes/registry/athletes';
+import { index as organisationsIndex } from '@/routes/registry/organisations';
+import { index as eventsIndex } from '@/routes/events';
+import { index as meetsIndex } from '@/routes/meets';
+import { index as disciplinesIndex } from '@/routes/setup/disciplines';
+import { show as venueShow } from '@/routes/setup/venue';
+import type { NavGroup } from '@/types';
+
+const page = usePage();
+
+/**
+ * Menu groups. Each link carries the permission that unlocks it. Hiding a
+ * link is only a convenience: the server checks the permission every time.
+ */
+const allGroups: NavGroup[] = [
+    {
+        label: 'Overview',
+        items: [
+            {
+                title: 'Dashboard',
+                href: dashboard(),
+                icon: LayoutGrid,
+                exact: true,
+            },
+        ],
+    },
+    {
+        label: 'Events & venue',
+        items: [
+            {
+                title: 'Events',
+                href: eventsIndex(),
+                icon: CalendarRange,
+                permission: 'events.manage',
+            },
+            {
+                title: 'Venue',
+                href: venueShow(),
+                icon: MapPinned,
+                permission: 'events.manage',
+            },
+            {
+                title: 'Athletics disciplines',
+                href: disciplinesIndex(),
+                icon: ListChecks,
+                permission: 'events.manage',
+            },
+        ],
+    },
+    {
+        label: 'Competition',
+        items: [
+            {
+                title: 'Meets',
+                href: meetsIndex(),
+                icon: Medal,
+                permission: [
+                    'entries.manage',
+                    'entries.manage-own-school',
+                    'competition.manage',
+                ],
+            },
+        ],
+    },
+    {
+        label: 'Registry',
+        items: [
+            {
+                title: 'Schools & regions',
+                href: organisationsIndex(),
+                icon: Building2,
+                permission: 'registry.manage',
+            },
+            {
+                title: 'Athletes',
+                href: athletesIndex(),
+                icon: UserRound,
+                permission: 'registry.manage',
+            },
+        ],
+    },
+    {
+        label: 'Administration',
+        items: [
+            {
+                title: 'Users',
+                href: usersIndex(),
+                icon: Users,
+                permission: 'users.manage',
+            },
+        ],
+    },
+];
+
+const groups = computed<NavGroup[]>(() =>
+    allGroups
+        .map((group) => ({
+            ...group,
+            items: group.items.filter(
+                (item) =>
+                    !item.permission ||
+                    (Array.isArray(item.permission)
+                        ? item.permission
+                        : [item.permission]
+                    ).some((p) => page.props.auth.can?.[p] === true),
+            ),
+        }))
+        .filter((group) => group.items.length > 0),
+);
+</script>
+
+<template>
+    <Sidebar collapsible="icon" variant="inset">
+        <SidebarHeader>
+            <SidebarMenu>
+                <SidebarMenuItem>
+                    <SidebarMenuButton size="lg" as-child>
+                        <Link prefetch :href="dashboard()">
+                            <AppLogo />
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+            </SidebarMenu>
+        </SidebarHeader>
+
+        <SidebarContent>
+            <NavMain :groups="groups" />
+        </SidebarContent>
+
+        <SidebarFooter>
+            <NavUser />
+        </SidebarFooter>
+    </Sidebar>
+    <slot />
+</template>

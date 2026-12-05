@@ -1,0 +1,114 @@
+#!/bin/bash
+# ARENA deploy for cPanel shared hosting (sports.ivinarpark.academy).
+#
+# cPanel's Git Version Control runs this from .cpanel.yml after it pulls the
+# `production` branch. That branch is built by GitHub Actions
+# (.github/workflows/build-production.yml) and already holds vendor/ and the
+# built front end, so the host needs PHP only: no Node, no Composer.
+#
+# Layout on the server:
+#   ~/repositories/IvinarParkSports   the cPanel clone (production branch)
+#   ~/arena                           the app, outside the web root (.env lives here)
+#   ~/public_html/sports              the subdomain's document root: public/ only,
+#                                     with an index.php that boots ~/arena
+#
+# Override the folders with ARENA_APP_DIR / ARENA_WEB_DIR if the host differs.
+
+set -euo pipefail
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+APP="${ARENA_APP_DIR:-$HOME/arena}"
+WEB="${ARENA_WEB_DIR:-$HOME/public_html/sports}"
+
+say() { printf '[arena-deploy] %s\n' "$*"; }
+fail() { say "ERROR: $*" >&2; exit 1; }
+
+# --- PHP: the CLI binary must be 8.3+ (cPanel's default `php` may be older) ---
+PHP=""
+for candidate in \
+    "${ARENA_PHP:-}" \
+    /opt/cpanel/ea-php84/root/usr/bin/php \
+    /opt/cpanel/ea-php83/root/usr/bin/php \
+    /usr/local/bin/php \
+    "$(command -v php || true)"; do
+    if [ -n "$candidate" ] && [ -x "$candidate" ] \
+        && "$candidate" -r 'exit(PHP_VERSION_ID >= 80300 ? 0 : 1);' 2>/dev/null; then
+        PHP="$candidate"
+        break
+    fi
+done
+[ -n "$PHP" ] || fail "No PHP 8.3+ CLI found. Set ARENA_PHP in .cpanel.yml to the ea-php83/84 binary."
+say "Using $PHP ($("$PHP" -r 'echo PHP_VERSION;'))"
+
+command -v rsync >/dev/null || fail "rsync is not available on this host."
+[ -f "$REPO/vendor/autoload.php" ] || fail "vendor/ is missing: deploy the 'production' branch, not 'main'."
+[ -f "$REPO/public/build/manifest.json" ] || fail "public/build is missing: deploy the 'production' branch, not 'main'."
+
+mkdir -p "$APP" "$WEB"
+
+artisan() { (cd "$APP" && "$PHP" artisan "$@"); }
+
+# --- Maintenance mode while files change (only once the app is installed) ---
+LIVE=0
+if [ -f "$APP/artisan" ] && [ -f "$APP/.env" ]; then
+    LIVE=1
+    artisan down --retry=15 || true
+fi
+
+# --- App code: everything except .env, storage and cached bootstrap files ---
+say "Syncing app to $APP"
+rsync -a --delete \
+    --exclude='/.git/' \
+    --exclude='/.env' \
+    --exclude='/storage/' \
+    --exclude='/bootstrap/cache/' \
+    --exclude='/public/' \
+    "$REPO/" "$APP/"
+
+# Storage and bootstrap/cache: create the skeleton, never overwrite uploads or logs.
+rsync -a --ignore-existing "$REPO/storage/" "$APP/storage/"
+mkdir -p "$APP/bootstrap/cache"
+chmod -R u+rwX "$APP/storage" "$APP/bootstrap/cache"
+
+# Keep a copy of public/ beside the app so `public_path()` exists for artisan.
+rsync -a --delete --exclude='/storage' "$REPO/public/" "$APP/public/"
+
+# --- Web root: public/ files plus a bridge index.php ---
+# Files cPanel or the host put there (SSL checks, PHP settings, logs) are kept.
+say "Syncing public files to $WEB"
+rsync -a --delete \
+    --exclude='/index.php' \
+    --exclude='/storage' \
+    --exclude='/.well-known/' \
+    --exclude='/cgi-bin/' \
+    --exclude='/.user.ini' \
+    --exclude='/php.ini' \
+    --exclude='/error_log' \
+    "$REPO/public/" "$WEB/"
+
+sed "s#__ARENA_APP_DIR__#${APP}#" "$REPO/deploy/index.php" > "$WEB/index.php.new"
+mv "$WEB/index.php.new" "$WEB/index.php"
+
+# Public uploads (school logos, athlete photos).
+ln -sfn "$APP/storage/app/public" "$WEB/storage"
+
+# --- First deploy: stop here until .env is in place ---
+if [ ! -f "$APP/.env" ]; then
+    say "Files are in place, but $APP/.env does not exist yet."
+    say "Create it from $APP/.env.example (see docs/DEPLOY.md), then deploy again."
+    exit 0
+fi
+
+grep -q '^APP_KEY=base64:' "$APP/.env" || artisan key:generate --force
+
+# --- Database and caches ---
+say "Migrating"
+artisan migrate --force
+artisan optimize:clear
+artisan optimize
+
+if [ "$LIVE" -eq 1 ]; then
+    artisan up
+fi
+
+say "Deployed $(cat "$REPO/BUILD" 2>/dev/null || echo 'unknown build')"

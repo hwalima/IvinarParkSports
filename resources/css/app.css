@@ -1,0 +1,336 @@
+@import 'tailwindcss';
+
+@import 'tw-animate-css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * ARENA brand tokens — blueprint §13.
+ * Gold #fcb913 · White #ffffff · Ink #0a0a0a.
+ *
+ * Contrast rule: gold is NEVER used as text on white (≈1.7:1, unreadable
+ * outdoors). On light surfaces gold is a fill or border only, with ink text
+ * on top (≈11:1). Gold text is fine on ink (≈11:1).
+ *
+ * Usable directly as utilities: bg-gold, text-ink, border-ink-700, bg-paper …
+ */
+@theme {
+    --color-gold: #fcb913;
+    --color-white: #ffffff;
+    --color-ink: #0a0a0a;
+    --color-ink-800: #1f1f1f;
+    --color-ink-700: #2e2e2e;
+    --color-ink-500: #6b6b6b;
+    --color-paper: #f4f4f4;
+    --color-ok: #16a34a;
+    --color-bad: #dc2626;
+    --color-info: #2563eb;
+    --color-warning: #d97706;
+}
+
+@theme inline {
+    --font-sans:
+        'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    /* Scoreboards, LED screen, big headings. */
+    --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    /* Times and marks. */
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --radius-lg: var(--radius);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-sm: calc(var(--radius) - 4px);
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/* Light: admin and results office (blueprint §13.3). */
+:root {
+    --background: #ffffff;
+    --foreground: #0a0a0a;
+    --card: #ffffff;
+    --card-foreground: #0a0a0a;
+    --popover: #ffffff;
+    --popover-foreground: #0a0a0a;
+    --primary: #fcb913;
+    --primary-foreground: #0a0a0a;
+    --secondary: #f4f4f4;
+    --secondary-foreground: #0a0a0a;
+    --muted: #f4f4f4;
+    --muted-foreground: #6b6b6b;
+    --accent: #f4f4f4;
+    --accent-foreground: #0a0a0a;
+    --destructive: #dc2626;
+    --destructive-foreground: #ffffff;
+    --border: #e4e4e4;
+    --input: #d4d4d4;
+    --ring: #fcb913;
+    --chart-1: #fcb913;
+    --chart-2: #0a0a0a;
+    --chart-3: #2563eb;
+    --chart-4: #16a34a;
+    --chart-5: #6b6b6b;
+    --radius: 0.5rem;
+
+    /* The sidebar carries the brand lock-up: black with gold actives. */
+    --sidebar: #0a0a0a;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #fcb913;
+    --sidebar-primary-foreground: #0a0a0a;
+    --sidebar-accent: #1f1f1f;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #2e2e2e;
+    --sidebar-ring: #fcb913;
+}
+
+/* Dark: judge, timekeeper and gate pads (less glare, saves battery). */
+.dark {
+    --background: #0a0a0a;
+    --foreground: #ffffff;
+    --card: #1f1f1f;
+    --card-foreground: #ffffff;
+    --popover: #1f1f1f;
+    --popover-foreground: #ffffff;
+    --primary: #fcb913;
+    --primary-foreground: #0a0a0a;
+    --secondary: #2e2e2e;
+    --secondary-foreground: #ffffff;
+    --muted: #1f1f1f;
+    --muted-foreground: #a3a3a3;
+    --accent: #2e2e2e;
+    --accent-foreground: #ffffff;
+    --destructive: #dc2626;
+    --destructive-foreground: #ffffff;
+    --border: #2e2e2e;
+    --input: #3d3d3d;
+    --ring: #fcb913;
+    --chart-1: #fcb913;
+    --chart-2: #ffffff;
+    --chart-3: #60a5fa;
+    --chart-4: #4ade80;
+    --chart-5: #a3a3a3;
+    --sidebar: #000000;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #fcb913;
+    --sidebar-primary-foreground: #0a0a0a;
+    --sidebar-accent: #1f1f1f;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #1f1f1f;
+    --sidebar-ring: #fcb913;
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+    }
+}
+
+@utility tabular {
+    /* Times and marks never "jump" as digits change. */
+    font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ *
+ * Motion. Short, springy, and always switched off for people who ask
+ * their device for reduced motion.
+ * ------------------------------------------------------------------ */
+
+@keyframes arena-rise {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes arena-sweep {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes arena-shine {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+/* A light streak running down a lane. */
+@keyframes arena-lane {
+    from {
+        transform: translateX(-120%);
+    }
+    to {
+        transform: translateX(320%);
+    }
+}
+
+/* Staggered entrance: set style="--i: n" on list items. */
+@utility animate-rise {
+    animation: arena-rise 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(min(var(--i, 0), 8) * 22ms);
+}
+
+/* Gold rule that sweeps in under a title. */
+@utility animate-sweep {
+    transform-origin: left;
+    animation: arena-sweep 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s both;
+}
+
+/* Hover lift for cards and tiles. */
+@utility card-lift {
+    transition:
+        transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 0.25s ease,
+        border-color 0.25s ease;
+
+    &:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 32px -14px rgb(10 10 10 / 0.35);
+        border-color: color-mix(in oklab, var(--color-gold) 55%, transparent);
+    }
+}
+
+/* Gold sheen that runs across a surface (used on primary tiles). */
+@utility gold-sheen {
+    background-image: linear-gradient(
+        110deg,
+        transparent 30%,
+        rgb(252 185 19 / 0.18) 50%,
+        transparent 70%
+    );
+    background-size: 200% 100%;
+    animation: arena-shine 3.5s linear infinite;
+}
+
+/* Track-lane stripes for dark banners. */
+@utility track-lines {
+    background-image: repeating-linear-gradient(
+        180deg,
+        transparent 0 22px,
+        rgb(255 255 255 / 0.05) 22px 24px
+    );
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Small rounded label used for event and record details. */
+@utility chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 9999px;
+    background-color: var(--color-muted);
+    padding: 0.125rem 0.5rem;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-muted-foreground);
+}
+
+/* Toggle pill for picking several options (disciplines, age groups, events). */
+@utility pick {
+    display: inline-flex;
+    height: 2rem;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    border: 1px solid var(--color-border);
+    padding-inline: 0.75rem;
+    font-size: 0.875rem;
+    user-select: none;
+    transition:
+        border-color 150ms,
+        background-color 150ms,
+        transform 120ms,
+        box-shadow 150ms;
+
+    &:hover {
+        border-color: color-mix(in oklab, var(--color-gold) 60%, transparent);
+    }
+
+    &:active {
+        transform: scale(0.95);
+    }
+
+    &[data-on] {
+        border-color: var(--color-gold);
+        background-color: color-mix(
+            in oklab,
+            var(--color-gold) 15%,
+            transparent
+        );
+        font-weight: 500;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+        opacity: 0.45;
+    }
+}

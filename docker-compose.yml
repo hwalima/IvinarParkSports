@@ -1,0 +1,81 @@
+# ARENA — backing services for local development and the venue edge server.
+# Blueprint §4 / §5.2. The PHP app itself runs on the host in development
+# (composer dev) and under Octane/FrankenPHP on the edge server.
+#
+#   docker compose up -d            # MySQL + Redis + Mailpit
+#   docker compose --profile media up -d   # + MediaMTX (Phase 2, cameras)
+
+name: arena
+
+services:
+    mysql:
+        image: mysql:8.4
+        restart: unless-stopped
+        environment:
+            MYSQL_DATABASE: ${DB_DATABASE:-arena}
+            MYSQL_USER: ${DB_USERNAME:-arena}
+            MYSQL_PASSWORD: ${DB_PASSWORD:-arena}
+            MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-arena-root}
+            TZ: Africa/Harare
+        command:
+            - --character-set-server=utf8mb4
+            - --collation-server=utf8mb4_unicode_ci
+            - --default-time-zone=+02:00
+        ports:
+            - '${FORWARD_DB_PORT:-3306}:3306'
+        volumes:
+            - mysql-data:/var/lib/mysql
+        healthcheck:
+            test:
+                [
+                    'CMD',
+                    'mysqladmin',
+                    'ping',
+                    '-h',
+                    '127.0.0.1',
+                    '-p${DB_ROOT_PASSWORD:-arena-root}',
+                ]
+            interval: 5s
+            timeout: 5s
+            retries: 20
+
+    redis:
+        image: redis:7-alpine
+        restart: unless-stopped
+        command: ['redis-server', '--appendonly', 'yes']
+        ports:
+            - '${FORWARD_REDIS_PORT:-6379}:6379'
+        volumes:
+            - redis-data:/data
+        healthcheck:
+            test: ['CMD', 'redis-cli', 'ping']
+            interval: 5s
+            timeout: 3s
+            retries: 20
+
+    mailpit:
+        image: axllent/mailpit:latest
+        restart: unless-stopped
+        ports:
+            - '${FORWARD_MAILPIT_PORT:-1025}:1025'
+            - '${FORWARD_MAILPIT_UI_PORT:-8025}:8025'
+
+    # Phase 2 — camera ingest (SRT/RTMP/WHIP in, WHEP/HLS out). Blueprint §11.3.
+    mediamtx:
+        image: bluenviron/mediamtx:latest
+        restart: unless-stopped
+        profiles: ['media']
+        ports:
+            - '8554:8554' # RTSP
+            - '1935:1935' # RTMP
+            - '8888:8888' # HLS
+            - '8889:8889' # WebRTC (WHIP/WHEP)
+            - '8890:8890/udp' # SRT
+            - '8189:8189/udp' # WebRTC ICE
+        volumes:
+            - media-recordings:/recordings
+
+volumes:
+    mysql-data:
+    redis-data:
+    media-recordings:
