@@ -1,0 +1,99 @@
+name: build production
+
+# After the tests pass on main, build a ready-to-run copy of the app
+# (vendor/ without dev packages + the built front end) and commit it to the
+# `production` branch. cPanel pulls that branch and runs .cpanel.yml, so the
+# shared host never needs Node or Composer. See docs/DEPLOY.md.
+
+on:
+  workflow_run:
+    workflows: [tests]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+
+    env:
+      SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          path: src
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: src/package-lock.json
+
+      - name: Build front end
+        working-directory: src
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist
+          cp .env.example .env
+          php artisan key:generate
+          npm ci
+          npm run build
+
+      - name: Production dependencies only
+        working-directory: src
+        run: |
+          composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader
+          rm -f .env bootstrap/cache/*.php storage/logs/*.log
+          rm -rf node_modules tests .github .githooks .git
+          echo "${SOURCE_SHA} $(date -u +%Y-%m-%dT%H:%MZ)" > BUILD
+
+      - name: Commit to the production branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q dist
+          cd dist
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin production; then
+            git checkout -q -b production FETCH_HEAD
+          else
+            git checkout -q --orphan production
+          fi
+
+          # Replace the tree with the fresh build.
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a ../src/. .
+
+          # vendor/ and public/build are ignored on main; this branch ships them.
+          printf '%s\n' '/node_modules' '.env' '/public/hot' '/public/storage' '/storage/*.key' > .gitignore
+
+          git add -A -f .
+          if git diff --cached --quiet; then
+            echo "Nothing changed since the last build."
+            exit 0
+          fi
+
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -q -m "Build ${SOURCE_SHA}"
+          git push -q origin production
+          echo "Pushed build of ${SOURCE_SHA} to production."
