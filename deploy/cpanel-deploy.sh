@@ -33,12 +33,12 @@ for candidate in \
     /usr/local/bin/php \
     "$(command -v php || true)"; do
     if [ -n "$candidate" ] && [ -x "$candidate" ] \
-        && "$candidate" -r 'exit(PHP_VERSION_ID >= 80300 ? 0 : 1);' 2>/dev/null; then
+        && "$candidate" -r 'exit(PHP_VERSION_ID >= 80300 && extension_loaded("pdo_mysql") ? 0 : 1);' 2>/dev/null; then
         PHP="$candidate"
         break
     fi
 done
-[ -n "$PHP" ] || fail "No PHP 8.3+ CLI found. Set ARENA_PHP in .cpanel.yml to the ea-php83/84 binary."
+[ -n "$PHP" ] || fail "No PHP 8.3+ CLI with pdo_mysql found. Set ARENA_PHP in .cpanel.yml to the ea-php83/84 binary."
 say "Using $PHP ($("$PHP" -r 'echo PHP_VERSION;'))"
 
 [ -f "$REPO/vendor/autoload.php" ] || fail "vendor/ is missing: deploy the 'production' branch, not 'main'."
