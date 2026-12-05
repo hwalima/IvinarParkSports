@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ClockController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
@@ -7,6 +8,7 @@ Route::inertia('/', 'Welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('time', ClockController::class)->middleware('throttle:600,1')->name('time');
 });
 
 require __DIR__.'/settings.php';

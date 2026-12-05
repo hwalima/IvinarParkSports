@@ -8,6 +8,8 @@ import {
     MapPinned,
     Ruler,
     CalendarRange,
+    FileCheck2,
+    Timer,
     UserRound,
     Users,
 } from '@lucide/vue';
@@ -31,6 +33,8 @@ import { index as organisationsIndex } from '@/routes/registry/organisations';
 import { index as eventsIndex } from '@/routes/events';
 import { index as judgeIndex } from '@/routes/judge';
 import { index as meetsIndex } from '@/routes/meets';
+import { index as resultsIndex } from '@/routes/results';
+import { index as trackIndex } from '@/routes/track';
 import { index as disciplinesIndex } from '@/routes/setup/disciplines';
 import { show as venueShow } from '@/routes/setup/venue';
 import type { NavGroup } from '@/types';
@@ -94,6 +98,23 @@ const allGroups: NavGroup[] = [
                 href: judgeIndex(),
                 icon: Ruler,
                 permission: 'results.enter-field',
+            },
+            {
+                title: 'Track pads',
+                href: trackIndex(),
+                icon: Timer,
+                permission: ['results.start', 'results.enter-track'],
+            },
+            {
+                title: 'Results desk',
+                href: resultsIndex(),
+                icon: FileCheck2,
+                permission: [
+                    'results.confirm-track',
+                    'results.confirm-field',
+                    'results.publish',
+                    'protests.rule',
+                ],
             },
         ],
     },

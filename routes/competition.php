@@ -8,7 +8,10 @@ use App\Http\Controllers\Competition\JudgeController;
 use App\Http\Controllers\Competition\MeetController;
 use App\Http\Controllers\Competition\ProgrammeController;
 use App\Http\Controllers\Competition\ProgrammeItemController;
+use App\Http\Controllers\Competition\ResultsController;
+use App\Http\Controllers\Competition\ResultsSyncController;
 use App\Http\Controllers\Competition\StartListController;
+use App\Http\Controllers\Competition\TrackController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -20,8 +23,15 @@ Route::get('meets', MeetController::class)
     ->name('meets.index');
 
 /*
-| Field judge pad (blueprint §9.1, §13.3). Sync takes a batch from the
-| pad's offline outbox; every change in it is idempotent by uuid.
+| Every pad's offline outbox sends here (blueprint §9.1). Each change is
+| idempotent by uuid and checked against the official's role.
+*/
+Route::post('results/sync', ResultsSyncController::class)
+    ->middleware(['auth', 'verified', 'permission:results.enter-field|results.enter-track|results.start', 'throttle:240,1'])
+    ->name('results.sync');
+
+/*
+| Field judge pad (blueprint §9.1, §13.3).
 */
 Route::middleware(['auth', 'verified', 'permission:results.enter-field'])
     ->prefix('judge')
@@ -30,9 +40,34 @@ Route::middleware(['auth', 'verified', 'permission:results.enter-field'])
         Route::get('/', [JudgeController::class, 'index'])->name('index');
         Route::get('units/{unit}', [JudgeController::class, 'pad'])->name('pad');
         Route::get('units/{unit}/snapshot', [JudgeController::class, 'snapshot'])->name('snapshot');
-        Route::post('sync', [JudgeController::class, 'sync'])->middleware('throttle:120,1')->name('sync');
         Route::post('units/{unit}/finish', [JudgeController::class, 'finish'])->name('finish');
         Route::post('units/{unit}/reopen', [JudgeController::class, 'reopen'])->middleware('permission:results.confirm-field')->name('reopen');
+    });
+
+/*
+| Track pads (blueprint §7.5): starter, timekeepers, Chief Timekeeper's desk.
+*/
+Route::middleware(['auth', 'verified', 'permission:results.start|results.enter-track'])
+    ->prefix('track')
+    ->name('track.')
+    ->group(function () {
+        Route::get('/', [TrackController::class, 'index'])->name('index');
+        Route::get('units/{unit}/snapshot', [TrackController::class, 'snapshot'])->name('snapshot');
+        Route::get('units/{unit}/{role}', [TrackController::class, 'pad'])->whereIn('role', TrackController::ROLES)->name('pad');
+        Route::post('units/{unit}/finish', [TrackController::class, 'finish'])->middleware('permission:results.enter-track')->name('finish');
+        Route::post('units/{unit}/reopen', [TrackController::class, 'reopen'])->middleware('permission:results.confirm-track')->name('reopen');
+    });
+
+/*
+| Referees' results desk (blueprint §7.4): sign-off, protests, publishing.
+*/
+Route::middleware(['auth', 'verified', 'permission:results.confirm-track|results.confirm-field|results.publish|protests.rule'])
+    ->prefix('results')
+    ->name('results.')
+    ->group(function () {
+        Route::get('/', [ResultsController::class, 'index'])->name('index');
+        Route::get('units/{unit}', [ResultsController::class, 'show'])->name('show');
+        Route::post('units/{unit}/transition', [ResultsController::class, 'transition'])->name('transition');
     });
 
 Route::middleware(['auth', 'verified'])
@@ -57,6 +92,7 @@ Route::middleware(['auth', 'verified'])
             Route::post('programme/{programmeItem}/heats', [ProgrammeItemController::class, 'heats'])->name('programme.heats');
             Route::delete('programme/{programmeItem}/heats', [ProgrammeItemController::class, 'clearHeats'])->name('programme.heats.clear');
             Route::put('programme/{programmeItem}/field-rules', [ProgrammeItemController::class, 'fieldRules'])->name('programme.field-rules');
+            Route::put('programme/{programmeItem}/track-rules', [ProgrammeItemController::class, 'trackRules'])->name('programme.track-rules');
         });
 
         Route::middleware('permission:entries.manage|entries.manage-own-school')->group(function () {

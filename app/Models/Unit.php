@@ -19,11 +19,51 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property array<string, mixed>|null $settings
  * @property int $seq
  * @property CarbonInterface|null $state_changed_at
+ * @property int|null $signed_by
+ * @property CarbonInterface|null $signed_at
+ * @property CarbonInterface|null $protest_until
+ * @property CarbonInterface|null $published_at
  * @property-read Round $round
+ * @property-read User|null $signer
  */
 class Unit extends Model
 {
-    protected $fillable = ['number', 'scheduled_at', 'status', 'settings', 'seq', 'state_changed_at'];
+    protected $fillable = [
+        'number', 'scheduled_at', 'status', 'settings', 'seq', 'state_changed_at',
+        'signed_by', 'signed_at', 'protest_until', 'published_at',
+    ];
+
+    /**
+     * @return HasMany<StartSignal, $this>
+     */
+    public function startSignals(): HasMany
+    {
+        return $this->hasMany(StartSignal::class);
+    }
+
+    /**
+     * @return HasMany<HandTime, $this>
+     */
+    public function handTimes(): HasMany
+    {
+        return $this->hasMany(HandTime::class);
+    }
+
+    /**
+     * @return HasMany<Performance, $this>
+     */
+    public function performances(): HasMany
+    {
+        return $this->hasMany(Performance::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function signer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'signed_by');
+    }
 
     /**
      * @return BelongsTo<Round, $this>
@@ -83,6 +123,9 @@ class Unit extends Model
             'settings' => 'array',
             'seq' => 'integer',
             'state_changed_at' => 'datetime',
+            'signed_at' => 'datetime',
+            'protest_until' => 'datetime',
+            'published_at' => 'datetime',
         ];
     }
 }

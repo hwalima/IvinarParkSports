@@ -79,6 +79,9 @@ function describe(item: (typeof pad.problems.value)[number]): string {
     if (item.type === 'heights') {
         return `Bar heights ${item.heights.map((h) => metres(h)).join(', ')}`;
     }
+    if (item.type !== 'attempt') {
+        return 'A change';
+    }
     const who = pad.athletes.value.get(item.athlete);
     const where = item.height
         ? `${metres(item.height)} m, attempt ${item.attempt_no}`
