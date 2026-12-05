@@ -8,8 +8,9 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { create, index } from '@/routes/admin/users';
 import type { RoleOption } from '@/types/admin';
+import type { Option } from '@/types/arena';
 
-defineProps<{ roles: RoleOption[] }>();
+defineProps<{ roles: RoleOption[]; schools: Option[] }>();
 
 defineOptions({
     layout: {
@@ -40,7 +41,11 @@ defineOptions({
                 class="h-1 bg-gradient-to-r from-gold via-gold/60 to-transparent"
             />
             <div class="p-5 md:p-6">
-                <UserFields :roles="roles" :errors="errors" />
+                <UserFields
+                    :roles="roles"
+                    :schools="schools"
+                    :errors="errors"
+                />
             </div>
             <div
                 class="flex flex-col-reverse gap-2 border-t bg-muted/40 px-5 py-4 sm:flex-row sm:justify-end md:px-6"

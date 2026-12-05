@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -119,6 +120,61 @@ class Event extends Model
     public function window(): array
     {
         return [$this->starts_on->copy()->startOfDay(), $this->ends_on->copy()->endOfDay()];
+    }
+
+    /**
+     * Entry rules with defaults filled in (blueprint §7.3).
+     *
+     * @return array{per_school_per_item: int, items_per_athlete: int, relay_reserves: int, bib_start: int}
+     */
+    public function entryRules(): array
+    {
+        $saved = (array) ($this->settings['entries'] ?? []);
+
+        return [
+            'per_school_per_item' => (int) ($saved['per_school_per_item'] ?? 2),
+            'items_per_athlete' => (int) ($saved['items_per_athlete'] ?? 3),
+            'relay_reserves' => (int) ($saved['relay_reserves'] ?? 2),
+            'bib_start' => (int) ($saved['bib_start'] ?? 1),
+        ];
+    }
+
+    /**
+     * Entries lock at the deadline, or once the status moves past
+     * "entries open". After that only the Technical Delegate (anyone with
+     * entries.manage) can make late changes.
+     */
+    public function entriesLocked(): bool
+    {
+        if ($this->entry_deadline !== null && $this->entry_deadline->isPast()) {
+            return true;
+        }
+
+        return ! in_array($this->status, [EventStatus::Draft, EventStatus::EntriesOpen], true);
+    }
+
+    /**
+     * @return HasMany<ProgrammeItem, $this>
+     */
+    public function programmeItems(): HasMany
+    {
+        return $this->hasMany(ProgrammeItem::class);
+    }
+
+    /**
+     * @return HasManyThrough<Entry, ProgrammeItem, $this>
+     */
+    public function entries(): HasManyThrough
+    {
+        return $this->hasManyThrough(Entry::class, ProgrammeItem::class);
+    }
+
+    /**
+     * @return HasMany<EventAthlete, $this>
+     */
+    public function eventAthletes(): HasMany
+    {
+        return $this->hasMany(EventAthlete::class);
     }
 
     public function getActivitylogOptions(): LogOptions

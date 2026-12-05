@@ -43,7 +43,16 @@ class UpdateUserRequest extends FormRequest
             'is_active' => ['required', 'boolean'],
             'roles' => ['required', 'array', 'min:1'],
             'roles.*' => ['string', Rule::in(StoreUserRequest::assignableRoleValues($this))],
+            'organisation_id' => StoreUserRequest::schoolRules($this),
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return ['organisation_id.required' => __('A Team Manager must be linked to their school.')];
     }
 
     /**

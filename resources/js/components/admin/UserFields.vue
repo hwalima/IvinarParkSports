@@ -1,12 +1,16 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue';
+import NativeSelect from '@/components/arena/NativeSelect.vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { RoleOption, StaffUser } from '@/types/admin';
+import type { Option } from '@/types/arena';
 
 type Props = {
     roles: RoleOption[];
+    schools: Option[];
     errors: Record<string, string | undefined>;
     user?: StaffUser;
 };
@@ -14,6 +18,17 @@ type Props = {
 const props = defineProps<Props>();
 
 const isEditing = props.user !== undefined;
+
+/** Ticked roles, so the school picker can appear for Team Managers. */
+const ticked = ref<string[]>([...(props.user?.roles ?? [])]);
+const needsSchool = computed(() => ticked.value.includes('team-manager'));
+
+function onRole(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    ticked.value = input.checked
+        ? [...ticked.value, input.value]
+        : ticked.value.filter((role) => role !== input.value);
+}
 
 function roleError(): string | undefined {
     return (
@@ -99,11 +114,38 @@ function roleError(): string | undefined {
                     :value="role.value"
                     :checked="user?.roles.includes(role.value)"
                     class="size-4 accent-gold"
+                    @change="onRole"
                 />
                 <span>{{ role.label }}</span>
             </label>
         </div>
         <InputError :message="roleError()" />
+
+        <Transition
+            enter-active-class="transition duration-300 ease-out"
+            enter-from-class="opacity-0 -translate-y-1"
+            leave-active-class="transition duration-150"
+            leave-to-class="opacity-0"
+        >
+            <div
+                v-if="needsSchool || user?.organisation_id"
+                class="mt-2 grid gap-2 rounded-xl border border-gold/40 bg-gold/5 p-4 sm:max-w-md"
+            >
+                <Label for="organisation_id">School</Label>
+                <NativeSelect
+                    id="organisation_id"
+                    name="organisation_id"
+                    :options="schools"
+                    placeholder="Not linked to a school"
+                    :default-value="user?.organisation_id"
+                    :invalid="!!errors.organisation_id"
+                />
+                <p class="text-xs text-muted-foreground">
+                    A Team Manager enters athletes for this school only.
+                </p>
+                <InputError :message="errors.organisation_id" />
+            </div>
+        </Transition>
     </fieldset>
 
     <fieldset class="grid gap-6 md:grid-cols-2">

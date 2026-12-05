@@ -2,6 +2,7 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import {
     Building2,
+    Medal,
     LayoutGrid,
     ListChecks,
     MapPinned,
@@ -27,6 +28,7 @@ import { index as usersIndex } from '@/routes/admin/users';
 import { index as athletesIndex } from '@/routes/registry/athletes';
 import { index as organisationsIndex } from '@/routes/registry/organisations';
 import { index as eventsIndex } from '@/routes/events';
+import { index as meetsIndex } from '@/routes/meets';
 import { index as disciplinesIndex } from '@/routes/setup/disciplines';
 import { show as venueShow } from '@/routes/setup/venue';
 import type { NavGroup } from '@/types';
@@ -73,6 +75,21 @@ const allGroups: NavGroup[] = [
         ],
     },
     {
+        label: 'Competition',
+        items: [
+            {
+                title: 'Meets',
+                href: meetsIndex(),
+                icon: Medal,
+                permission: [
+                    'entries.manage',
+                    'entries.manage-own-school',
+                    'competition.manage',
+                ],
+            },
+        ],
+    },
+    {
         label: 'Registry',
         items: [
             {
@@ -109,7 +126,10 @@ const groups = computed<NavGroup[]>(() =>
             items: group.items.filter(
                 (item) =>
                     !item.permission ||
-                    page.props.auth.can?.[item.permission] === true,
+                    (Array.isArray(item.permission)
+                        ? item.permission
+                        : [item.permission]
+                    ).some((p) => page.props.auth.can?.[p] === true),
             ),
         }))
         .filter((group) => group.items.length > 0),

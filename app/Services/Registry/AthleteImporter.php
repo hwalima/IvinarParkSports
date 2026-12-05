@@ -6,15 +6,11 @@ use App\Enums\Gender;
 use App\Enums\OrganisationType;
 use App\Models\Athlete;
 use App\Models\Organisation;
-use DateTimeInterface;
-use Illuminate\Support\Carbon;
+use App\Services\Concerns\ReadsSpreadsheets;
 use Illuminate\Support\Str;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Style;
-use OpenSpout\Reader\CSV\Reader as CsvReader;
-use OpenSpout\Reader\XLSX\Reader as XlsxReader;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
-use Throwable;
 
 /**
  * Reads an athlete list from Excel (.xlsx) or CSV, checks every row, and
@@ -24,6 +20,8 @@ use Throwable;
  */
 class AthleteImporter
 {
+    use ReadsSpreadsheets;
+
     public const MAX_ROWS = 2000;
 
     /**
@@ -45,15 +43,9 @@ class AthleteImporter
      */
     public function preview(string $path, string $extension, ?int $defaultSchoolId): array
     {
-        [$header, $rawRows] = $this->read($path, $extension);
+        [$header, $rawRows] = $this->read($path, $extension, self::MAX_ROWS);
 
-        $columns = [];
-        foreach ($header as $index => $title) {
-            $key = preg_replace('/[^a-z]/', '', mb_strtolower((string) $title)) ?? '';
-            if (isset(self::HEADERS[$key]) && ! in_array(self::HEADERS[$key], $columns, true)) {
-                $columns[$index] = self::HEADERS[$key];
-            }
-        }
+        $columns = $this->mapColumns($header, self::HEADERS);
 
         $missing = array_values(array_diff(['first_name', 'last_name', 'gender', 'dob'], $columns));
         if ($defaultSchoolId === null && ! in_array('school', $columns, true)) {
@@ -221,38 +213,6 @@ class AthleteImporter
         ];
     }
 
-    private function parseDate(mixed $value): ?Carbon
-    {
-        if ($value instanceof DateTimeInterface) {
-            return Carbon::instance($value)->startOfDay();
-        }
-
-        $value = trim((string) $value);
-
-        if ($value === '') {
-            return null;
-        }
-
-        // Excel serial date stored as a number.
-        if (is_numeric($value) && (float) $value > 20000 && (float) $value < 80000) {
-            return Carbon::create(1899, 12, 30)?->addDays((int) $value);
-        }
-
-        foreach (['Y-m-d', 'd/m/Y', 'd-m-Y', 'd.m.Y', 'Y/m/d'] as $format) {
-            try {
-                $date = Carbon::createFromFormat('!'.$format, $value);
-            } catch (Throwable) {
-                continue;
-            }
-
-            if ($date !== null && $date->format($format) === $value) {
-                return $date;
-            }
-        }
-
-        return null;
-    }
-
     /**
      * Schools keyed by lower-case code and lower-case name.
      *
@@ -271,41 +231,5 @@ class AthleteImporter
         }
 
         return $lookup;
-    }
-
-    /**
-     * @return array{0: list<mixed>, 1: list<list<mixed>>}
-     */
-    private function read(string $path, string $extension): array
-    {
-        $reader = $extension === 'csv' ? new CsvReader : new XlsxReader;
-        $reader->open($path);
-
-        $header = [];
-        $rows = [];
-
-        foreach ($reader->getSheetIterator() as $sheet) {
-            foreach ($sheet->getRowIterator() as $row) {
-                $cells = $row->toArray();
-
-                if ($header === []) {
-                    $header = $cells;
-
-                    continue;
-                }
-
-                $rows[] = $cells;
-
-                if (count($rows) > self::MAX_ROWS) {
-                    break;
-                }
-            }
-
-            break; // first sheet only
-        }
-
-        $reader->close();
-
-        return [$header, $rows];
     }
 }

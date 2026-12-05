@@ -193,3 +193,190 @@ export type ImportRow = {
     status: 'ok' | 'duplicate' | 'error';
     messages: string[];
 };
+
+/* ---------- Competition: programme, entries, start lists ---------- */
+
+export type EntryRules = {
+    per_school_per_item: number;
+    items_per_athlete: number;
+    relay_reserves: number;
+    bib_start: number;
+};
+
+export type CompetitionEvent = {
+    id: number;
+    name: string;
+    kind: EventKind;
+    status: string;
+    status_label: string;
+    level_label: string | null;
+    starts_on: string;
+    ends_on: string;
+    competition_year: number;
+    entry_deadline: string | null;
+    entries_locked: boolean;
+    rules: EntryRules;
+};
+
+export type ProgrammeAgeGroup = {
+    id: number;
+    code: string;
+    gender: 'female' | 'male';
+    gender_label: string;
+    label: string;
+    dob_from: string;
+    dob_to: string;
+};
+
+export type MarkUnit = 'time' | 'distance' | 'points';
+
+export type ProgrammeItem = {
+    id: number;
+    title: string;
+    discipline_id: number;
+    discipline_code: string;
+    discipline_name: string;
+    discipline_type: string;
+    discipline_type_label: string;
+    unit: MarkUnit;
+    is_relay: boolean;
+    relay_legs: number | null;
+    age_group: ProgrammeAgeGroup;
+    event_session_id: number | null;
+    session_name: string | null;
+    space_id: number | null;
+    space_name: string | null;
+    scheduled_at: string | null;
+    entry_limit_per_school: number | null;
+    entry_limit: number;
+    entries_count: number;
+    units_count: number;
+    school_count?: number;
+};
+
+export type SessionOption = Option & { starts_at: string; ends_at: string };
+
+export type DisciplineOption = {
+    id: number;
+    code: string;
+    name: string;
+    type: string;
+    type_label: string;
+    space_type: string | null;
+};
+
+export type EntryStatus = 'entered' | 'withdrawn';
+
+export type Placement = { unit: number; lane: number | null; position: number };
+
+export type ItemEntry = {
+    id: number;
+    athlete_id: number | null;
+    name: string;
+    athlete_number: string | null;
+    school: string;
+    organisation_id: number;
+    bib: number | null;
+    team_name: string | null;
+    members: number[];
+    member_names: string[];
+    seed_mark: string | null;
+    status: EntryStatus;
+    is_late: boolean;
+    placement: Placement | null;
+};
+
+export type EligibleAthlete = {
+    id: number;
+    name: string;
+    athlete_number: string | null;
+    school: string;
+    organisation_id: number;
+    dob: string;
+};
+
+export type StartPosition = {
+    entry_id: number;
+    lane: number | null;
+    position: number;
+    name: string | null;
+    school: string | null;
+    bib: number | null;
+    seed_mark: string | null;
+    withdrawn: boolean;
+};
+
+export type CompetitionUnit = {
+    id: number;
+    number: number;
+    label: string;
+    status: string;
+    status_label: string;
+    positions: StartPosition[];
+};
+
+export type CompetitionRound = {
+    id: number;
+    type: string;
+    type_label: string;
+    mode: DrawMode | null;
+    qualify_by_place: number | null;
+    qualify_by_time: number | null;
+    units: CompetitionUnit[];
+};
+
+export type DrawMode = 'lanes' | 'waterfall' | 'flights';
+
+export type DrawSettings = {
+    mode: DrawMode;
+    lane_count: number;
+    lanes: number[];
+    max_per_unit: number;
+    qualify_by_place: number | null;
+    qualify_by_time: number | null;
+    started: boolean;
+};
+
+export type AthleteEntry = {
+    id: number;
+    programme_item_id: number;
+    seed_mark: string | null;
+    status: EntryStatus;
+    is_late: boolean;
+};
+
+export type EntryAthlete = {
+    id: number;
+    name: string;
+    athlete_number: string | null;
+    gender: 'female' | 'male';
+    dob: string;
+    age: number;
+    photo_url: string | null;
+    bib: number | null;
+    entries: AthleteEntry[];
+};
+
+export type RelayEntry = {
+    id: number;
+    programme_item_id: number;
+    team_name: string | null;
+    members: number[];
+    seed_mark: string | null;
+    status: EntryStatus;
+    is_late: boolean;
+};
+
+export type EntryImportRow = {
+    line: number;
+    athlete_id: number | null;
+    athlete_number: string;
+    name: string;
+    school: string;
+    programme_item_id: number | null;
+    item: string;
+    seed_mark: string;
+    seed_value: number | null;
+    status: 'ok' | 'error';
+    messages: string[];
+};

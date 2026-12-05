@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Enums\OrganisationType;
 use App\Enums\Permission;
 use App\Enums\Role;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -28,6 +29,30 @@ class StoreUserRequest extends FormRequest
             'password' => ['required', 'string', Password::defaults(), 'confirmed'],
             'roles' => ['required', 'array', 'min:1'],
             'roles.*' => ['string', Rule::in(self::assignableRoleValues($this))],
+            'organisation_id' => self::schoolRules($this),
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return ['organisation_id.required' => __('A Team Manager must be linked to their school.')];
+    }
+
+    /**
+     * The school a Team Manager enters athletes for (blueprint §7.3).
+     *
+     * @return list<mixed>
+     */
+    public static function schoolRules(FormRequest $request): array
+    {
+        return [
+            Rule::requiredIf(fn () => in_array(Role::TeamManager->value, (array) $request->input('roles'), true)),
+            'nullable',
+            'integer',
+            Rule::exists('organisations', 'id')->where('type', OrganisationType::School->value)->whereNull('deleted_at'),
         ];
     }
 

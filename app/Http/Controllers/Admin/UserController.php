@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\OrganisationType;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\UpdateUserRequest;
+use App\Models\Organisation;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,6 +45,7 @@ class UserController extends Controller
     {
         return Inertia::render('admin/users/Create', [
             'roles' => $this->assignableRoles($request->user()),
+            'schools' => $this->schoolOptions(),
         ]);
     }
 
@@ -54,6 +57,7 @@ class UserController extends Controller
             'name' => $data['name'],
             'email' => $data['email'],
             'phone' => $data['phone'] ?? null,
+            'organisation_id' => $data['organisation_id'] ?? null,
             'password' => $data['password'],
         ]);
         $user->forceFill(['email_verified_at' => now()])->save();
@@ -80,6 +84,7 @@ class UserController extends Controller
         return Inertia::render('admin/users/Edit', [
             'user' => $this->present($user),
             'roles' => $this->assignableRoles($request->user()),
+            'schools' => $this->schoolOptions(),
         ]);
     }
 
@@ -97,6 +102,7 @@ class UserController extends Controller
             'name' => $data['name'],
             'email' => $data['email'],
             'phone' => $data['phone'] ?? null,
+            'organisation_id' => $data['organisation_id'] ?? null,
         ]);
 
         if (! empty($data['password'])) {
@@ -171,6 +177,21 @@ class UserController extends Controller
     }
 
     /**
+     * Team Managers are linked to one school.
+     *
+     * @return list<array{value: string, label: string}>
+     */
+    private function schoolOptions(): array
+    {
+        return array_values(Organisation::query()
+            ->where('type', OrganisationType::School)
+            ->orderBy('name')
+            ->get(['id', 'name'])
+            ->map(fn (Organisation $school) => ['value' => (string) $school->id, 'label' => $school->name])
+            ->all());
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function present(User $user): array
@@ -180,6 +201,7 @@ class UserController extends Controller
             'name' => $user->name,
             'email' => $user->email,
             'phone' => $user->phone,
+            'organisation_id' => $user->organisation_id,
             'is_active' => $user->is_active,
             'two_factor_enabled' => $user->two_factor_confirmed_at !== null,
             'last_login_at' => $user->last_login_at?->toIso8601String(),

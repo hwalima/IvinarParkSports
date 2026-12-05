@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import {
     CalendarDays,
+    ClipboardList,
     Clock,
+    ListOrdered,
     LayoutGrid,
     MapPin,
     Pencil,
@@ -26,6 +28,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { eventKindStyle } from '@/lib/eventKinds';
+import {
+    entries as entriesRoute,
+    programme as programmeRoute,
+} from '@/routes/events';
 import {
     daysUntil,
     formatDate,
@@ -330,6 +336,18 @@ const eyebrow = computed(() =>
                 </div>
             </template>
             <template #actions>
+                <template v-if="event.kind === 'athletics_meet'">
+                    <Button as-child>
+                        <Link :href="programmeRoute(event.id)">
+                            <ListOrdered class="size-4" /> Programme
+                        </Link>
+                    </Button>
+                    <Button variant="outline" as-child>
+                        <Link :href="entriesRoute(event.id)">
+                            <ClipboardList class="size-4" /> Entries
+                        </Link>
+                    </Button>
+                </template>
                 <Button
                     variant="outline"
                     @click="

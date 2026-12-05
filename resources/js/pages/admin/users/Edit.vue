@@ -10,8 +10,13 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { destroy, edit, index } from '@/routes/admin/users';
 import type { RoleOption, StaffUser } from '@/types/admin';
+import type { Option } from '@/types/arena';
 
-const props = defineProps<{ user: StaffUser; roles: RoleOption[] }>();
+const props = defineProps<{
+    user: StaffUser;
+    roles: RoleOption[];
+    schools: Option[];
+}>();
 
 defineOptions({
     layout: (props: { user: StaffUser }) => ({
@@ -64,6 +69,7 @@ const canDelete = computed(
             <div class="p-5 md:p-6">
                 <UserFields
                     :roles="roles"
+                    :schools="schools"
                     :errors="errors"
                     :user="props.user"
                 />
