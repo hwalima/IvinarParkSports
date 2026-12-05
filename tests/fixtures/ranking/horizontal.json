@@ -1,0 +1,50 @@
+[
+    {
+        "name": "best mark wins",
+        "attempts": { "a": [650, "X", 700], "b": [690, 680, "-"] },
+        "expected": [
+            { "key": "a", "place": 1, "status": "ranked" },
+            { "key": "b", "place": 2, "status": "ranked" }
+        ]
+    },
+    {
+        "name": "a tie is broken by the second-best mark",
+        "attempts": { "a": [700, 600, "X"], "b": [650, 700, 640] },
+        "expected": [
+            { "key": "b", "place": 1, "status": "ranked" },
+            { "key": "a", "place": 2, "status": "ranked" }
+        ]
+    },
+    {
+        "name": "another valid mark beats none",
+        "attempts": { "a": [700, "X", "X"], "b": ["X", 600, 700] },
+        "expected": [
+            { "key": "b", "place": 1, "status": "ranked" },
+            { "key": "a", "place": 2, "status": "ranked" }
+        ]
+    },
+    {
+        "name": "a full tie shares the place and skips the next",
+        "attempts": { "a": [700, 690], "b": [690, 700], "c": [650] },
+        "expected": [
+            { "key": "a", "place": 1, "status": "ranked" },
+            { "key": "b", "place": 1, "status": "ranked" },
+            { "key": "c", "place": 3, "status": "ranked" }
+        ]
+    },
+    {
+        "name": "no mark and did not start get no place",
+        "attempts": {
+            "d": ["X", "X", "X"],
+            "e": ["-", "-"],
+            "f": [],
+            "g": [600, "r"]
+        },
+        "expected": [
+            { "key": "g", "place": 1, "status": "ranked" },
+            { "key": "d", "place": null, "status": "nm" },
+            { "key": "e", "place": null, "status": "dns" },
+            { "key": "f", "place": null, "status": "dns" }
+        ]
+    }
+]

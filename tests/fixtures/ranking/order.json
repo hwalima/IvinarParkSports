@@ -1,0 +1,72 @@
+[
+    {
+        "name": "top eight in reverse order after round three, ties in drawn order",
+        "start": ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"],
+        "rounds": 6,
+        "cut": 3,
+        "finalists": 8,
+        "attempts": {
+            "a": [500, "X", 510],
+            "b": [600, 610, "X"],
+            "c": ["X", "X", "X"],
+            "d": [550, "-", "-"],
+            "e": [620, 600, 605],
+            "f": [480, 490, 470],
+            "g": [530, 520, "X"],
+            "h": [610, 600, "X"],
+            "i": [450, "X", "X"],
+            "j": [515, "r"]
+        },
+        "final_order": ["f", "a", "g", "d", "b", "h", "e"],
+        "current": { "key": "f", "round": 4 },
+        "next": { "key": "a", "round": 4 }
+    },
+    {
+        "name": "eight or fewer all continue, no-mark athletes first",
+        "start": ["x", "y", "z"],
+        "rounds": 6,
+        "cut": 3,
+        "finalists": 8,
+        "attempts": {
+            "x": ["X", "X", "X"],
+            "y": [500, 510, 520],
+            "z": [600, "X", "X"]
+        },
+        "final_order": ["x", "y", "z"],
+        "current": { "key": "x", "round": 4 },
+        "next": { "key": "y", "round": 4 }
+    },
+    {
+        "name": "in round one the drawn order is followed",
+        "start": ["p", "q", "r"],
+        "rounds": 3,
+        "cut": 3,
+        "finalists": 8,
+        "attempts": { "p": [500], "q": [], "r": [] },
+        "final_order": null,
+        "current": { "key": "q", "round": 1 },
+        "next": { "key": "r", "round": 1 }
+    },
+    {
+        "name": "athletes tied for the last place all continue",
+        "start": ["s", "t", "u", "v"],
+        "rounds": 2,
+        "cut": 1,
+        "finalists": 2,
+        "attempts": { "s": [700], "t": [600], "u": [600], "v": [500] },
+        "final_order": ["t", "u", "s"],
+        "current": { "key": "t", "round": 2 },
+        "next": { "key": "u", "round": 2 }
+    },
+    {
+        "name": "nobody is up when every attempt is in",
+        "start": ["p", "q"],
+        "rounds": 1,
+        "cut": 1,
+        "finalists": 8,
+        "attempts": { "p": [500], "q": ["X"] },
+        "final_order": null,
+        "current": null,
+        "next": null
+    }
+]

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
     CalendarClock,
     CircleSlash,
@@ -10,6 +10,8 @@ import {
     Pencil,
     Plus,
     RotateCcw,
+    Ruler,
+    Settings2,
     Shuffle,
     Trash2,
     Trophy,
@@ -25,6 +27,7 @@ import NativeSelect from '@/components/arena/NativeSelect.vue';
 import PageHeader from '@/components/arena/PageHeader.vue';
 import SearchInput from '@/components/arena/SearchInput.vue';
 import SegmentedControl from '@/components/arena/SegmentedControl.vue';
+import SwitchField from '@/components/arena/SwitchField.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatDate, formatTime } from '@/lib/format';
@@ -32,6 +35,7 @@ import { index, programme, show } from '@/routes/events';
 import * as entryRoutes from '@/routes/events/entries';
 import * as programmeRoutes from '@/routes/events/programme';
 import * as heatRoutes from '@/routes/events/programme/heats';
+import { pad as judgePad } from '@/routes/judge';
 import type {
     CompetitionEvent,
     CompetitionRound,
@@ -54,7 +58,30 @@ const props = defineProps<{
     schools: Option[];
     round: CompetitionRound | null;
     draw: DrawSettings;
+    field: FieldRules | null;
 }>();
+
+type FieldRules = {
+    kind: 'horizontal' | 'vertical';
+    rounds: number;
+    cut: number;
+    finalists: number;
+    start_height: number;
+    increment: number;
+    jump_off: boolean;
+};
+
+const page = usePage();
+const canJudge = computed(
+    () => page.props.auth.can?.['results.enter-field'] === true,
+);
+const fieldOpen = ref(false);
+const fieldKey = ref(0);
+
+function openFieldRules(): void {
+    fieldKey.value++;
+    fieldOpen.value = true;
+}
 
 defineOptions({
     layout: (props: { event: CompetitionEvent; item: ProgrammeItem }) => ({
@@ -618,6 +645,46 @@ const modeHelp: Record<DrawMode, string> = {
                         >
                     </div>
 
+                    <div
+                        v-if="field"
+                        class="flex animate-rise flex-wrap items-center gap-3 rounded-2xl border bg-card p-3 pl-4"
+                    >
+                        <Ruler class="size-5 text-gold" />
+                        <span class="text-sm">
+                            <template v-if="field.kind === 'horizontal'">
+                                <b>{{ field.rounds }}</b> attempts each
+                                <template v-if="field.rounds > field.cut">
+                                    · top <b>{{ field.finalists }}</b> get
+                                    {{ field.rounds - field.cut }} more after
+                                    round {{ field.cut }}
+                                </template>
+                            </template>
+                            <template v-else>
+                                Bar starts at
+                                <b class="tabular"
+                                    >{{
+                                        (field.start_height / 1000).toFixed(2)
+                                    }}
+                                    m</b
+                                >
+                                · raised
+                                <b>{{ field.increment / 10 }} cm</b> at a time
+                                <template v-if="field.jump_off">
+                                    · jump-off for first</template
+                                >
+                            </template>
+                        </span>
+                        <Button
+                            v-if="can.competition"
+                            variant="ghost"
+                            size="sm"
+                            class="ml-auto"
+                            @click="openFieldRules"
+                        >
+                            <Settings2 class="size-4" /> Field rules
+                        </Button>
+                    </div>
+
                     <div class="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
                         <article
                             v-for="(unit, u) in round.units"
@@ -633,10 +700,21 @@ const modeHelp: Record<DrawMode, string> = {
                                 >
                                     {{ unit.label }}
                                 </h3>
-                                <span class="text-xs text-white/70"
-                                    >{{ unit.positions.length }} ·
-                                    {{ unit.status_label }}</span
+                                <span
+                                    class="flex items-center gap-3 text-xs text-white/70"
                                 >
+                                    <span
+                                        >{{ unit.positions.length }} ·
+                                        {{ unit.status_label }}</span
+                                    >
+                                    <Link
+                                        v-if="field && canJudge"
+                                        :href="judgePad(unit.id)"
+                                        class="inline-flex h-8 items-center gap-1.5 rounded-full bg-gold px-3 font-semibold text-ink transition hover:brightness-110 active:scale-95"
+                                    >
+                                        <Ruler class="size-3.5" /> Judge
+                                    </Link>
+                                </span>
                             </header>
                             <ol class="divide-y">
                                 <li
@@ -785,6 +863,120 @@ const modeHelp: Record<DrawMode, string> = {
             >
                 {{ errors.athlete_ids ?? errors.entries }}
             </p>
+        </template>
+    </FormDialog>
+
+    <!-- Field rules -->
+    <FormDialog
+        v-if="field"
+        v-model:open="fieldOpen"
+        :form-key="fieldKey"
+        title="Field rules"
+        :description="
+            field.kind === 'horizontal'
+                ? 'Attempts per athlete and the cut to the final rounds.'
+                : 'Where the bar starts and how far it goes up each time. Judges can still set any height on the pad.'
+        "
+        :form="programmeRoutes.fieldRules.form([event.id, item.id])"
+    >
+        <template #default="{ errors }">
+            <template v-if="field.kind === 'horizontal'">
+                <div class="grid grid-cols-3 gap-3">
+                    <FormField
+                        label="Attempts"
+                        for="field-rounds"
+                        :error="errors.rounds"
+                    >
+                        <NativeSelect
+                            id="field-rounds"
+                            name="rounds"
+                            :options="
+                                [1, 2, 3, 4, 5, 6].map((n) => ({
+                                    value: String(n),
+                                    label: String(n),
+                                }))
+                            "
+                            :default-value="String(field.rounds)"
+                        />
+                    </FormField>
+                    <FormField
+                        label="Cut after round"
+                        for="field-cut"
+                        :error="errors.cut"
+                    >
+                        <NativeSelect
+                            id="field-cut"
+                            name="cut"
+                            :options="
+                                [1, 2, 3, 4, 5, 6].map((n) => ({
+                                    value: String(n),
+                                    label: String(n),
+                                }))
+                            "
+                            :default-value="String(field.cut)"
+                        />
+                    </FormField>
+                    <FormField
+                        label="Finalists"
+                        for="field-finalists"
+                        :error="errors.finalists"
+                    >
+                        <Input
+                            id="field-finalists"
+                            name="finalists"
+                            type="number"
+                            min="1"
+                            max="12"
+                            :default-value="field.finalists"
+                            class="tabular"
+                        />
+                    </FormField>
+                </div>
+                <p class="text-xs text-muted-foreground">
+                    With the cut on the last round everyone gets every attempt.
+                    After the cut the order is reversed: the leader jumps last.
+                </p>
+            </template>
+            <template v-else>
+                <div class="grid grid-cols-2 gap-3">
+                    <FormField
+                        label="Start height (m)"
+                        for="field-start"
+                        :error="errors.start_height"
+                    >
+                        <Input
+                            id="field-start"
+                            name="start_height"
+                            inputmode="decimal"
+                            :default-value="
+                                (field.start_height / 1000).toFixed(2)
+                            "
+                            class="tabular"
+                        />
+                    </FormField>
+                    <FormField
+                        label="Raise by (cm)"
+                        for="field-increment"
+                        :error="errors.increment"
+                    >
+                        <Input
+                            id="field-increment"
+                            name="increment"
+                            type="number"
+                            min="1"
+                            max="50"
+                            :default-value="field.increment / 10"
+                            class="tabular"
+                        />
+                    </FormField>
+                </div>
+                <SwitchField
+                    name="jump_off"
+                    label="Jump-off for first place"
+                    description="When athletes tie for first after count-back, mark them for a jump-off."
+                    :default-value="field.jump_off"
+                />
+            </template>
         </template>
     </FormDialog>
 

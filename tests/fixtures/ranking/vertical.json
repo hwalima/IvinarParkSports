@@ -1,0 +1,137 @@
+[
+    {
+        "name": "count-back: height, failures at it, failures in total",
+        "heights": [1500, 1550, 1600, 1650],
+        "jump_off": false,
+        "records": {
+            "A": { "1500": "O", "1550": "XO", "1600": "XXX" },
+            "B": { "1500": "XO", "1550": "O", "1600": "XXX" },
+            "C": { "1500": "O", "1550": "O", "1600": "XXX" },
+            "D": { "1500": "-", "1550": "XXO", "1600": "XX-", "1650": "X" },
+            "E": { "1500": "XXX" },
+            "F": {},
+            "G": { "1500": "O", "1550": "O", "1600": "XXX" }
+        },
+        "expected": [
+            {
+                "key": "C",
+                "place": 1,
+                "status": "ranked",
+                "best": 1550,
+                "out": true,
+                "jump_off": false
+            },
+            {
+                "key": "G",
+                "place": 1,
+                "status": "ranked",
+                "best": 1550,
+                "out": true,
+                "jump_off": false
+            },
+            {
+                "key": "B",
+                "place": 3,
+                "status": "ranked",
+                "best": 1550,
+                "out": true,
+                "jump_off": false
+            },
+            {
+                "key": "A",
+                "place": 4,
+                "status": "ranked",
+                "best": 1550,
+                "out": true,
+                "jump_off": false
+            },
+            {
+                "key": "D",
+                "place": 5,
+                "status": "ranked",
+                "best": 1550,
+                "out": true,
+                "jump_off": false
+            },
+            {
+                "key": "E",
+                "place": null,
+                "status": "nm",
+                "best": null,
+                "out": true,
+                "jump_off": false
+            },
+            {
+                "key": "F",
+                "place": null,
+                "status": "dns",
+                "best": null,
+                "out": false,
+                "jump_off": false
+            }
+        ]
+    },
+    {
+        "name": "a tie for first is flagged for a jump-off when the rules ask",
+        "heights": [1500, 1550],
+        "jump_off": true,
+        "records": {
+            "A": { "1500": "O", "1550": "XXX" },
+            "B": { "1500": "O", "1550": "XXX" },
+            "C": { "1500": "XO", "1550": "XXX" }
+        },
+        "expected": [
+            {
+                "key": "A",
+                "place": 1,
+                "status": "ranked",
+                "best": 1500,
+                "out": true,
+                "jump_off": true
+            },
+            {
+                "key": "B",
+                "place": 1,
+                "status": "ranked",
+                "best": 1500,
+                "out": true,
+                "jump_off": true
+            },
+            {
+                "key": "C",
+                "place": 3,
+                "status": "ranked",
+                "best": 1500,
+                "out": true,
+                "jump_off": false
+            }
+        ]
+    },
+    {
+        "name": "a retired athlete keeps the height cleared",
+        "heights": [1500, 1550],
+        "jump_off": false,
+        "records": {
+            "A": { "1500": "O", "1550": "Xr" },
+            "B": { "1500": "XXO", "1550": "XXX" }
+        },
+        "expected": [
+            {
+                "key": "A",
+                "place": 1,
+                "status": "ranked",
+                "best": 1500,
+                "out": true,
+                "jump_off": false
+            },
+            {
+                "key": "B",
+                "place": 2,
+                "status": "ranked",
+                "best": 1500,
+                "out": true,
+                "jump_off": false
+            }
+        ]
+    }
+]

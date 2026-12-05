@@ -1,0 +1,65 @@
+[
+    {
+        "name": "first attempts go round before second attempts",
+        "start": ["a", "b", "c"],
+        "heights": [1500, 1550],
+        "records": { "a": { "1500": "O" }, "b": { "1500": "X" }, "c": {} },
+        "expected": {
+            "height": 1500,
+            "current": "c",
+            "next": "b",
+            "active": 3,
+            "needs_height": false
+        }
+    },
+    {
+        "name": "the bar moves up once everyone has cleared, passed or gone out",
+        "start": ["a", "b", "c"],
+        "heights": [1500, 1550],
+        "records": {
+            "a": { "1500": "O", "1550": "X" },
+            "b": { "1500": "-", "1550": "XX" },
+            "c": { "1500": "XXX" }
+        },
+        "expected": {
+            "height": 1550,
+            "current": "a",
+            "next": "b",
+            "active": 2,
+            "needs_height": false
+        }
+    },
+    {
+        "name": "the bar must go up when nobody is owed a jump",
+        "start": ["a", "b", "c"],
+        "heights": [1500, 1550],
+        "records": {
+            "a": { "1500": "O", "1550": "O" },
+            "b": { "1500": "O", "1550": "XXX" },
+            "c": { "1500": "XXX" }
+        },
+        "expected": {
+            "height": null,
+            "current": null,
+            "next": null,
+            "active": 1,
+            "needs_height": true
+        }
+    },
+    {
+        "name": "failures carry over a pass and the competition ends",
+        "start": ["a", "b"],
+        "heights": [1500, 1550],
+        "records": {
+            "a": { "1500": "XX-", "1550": "X" },
+            "b": { "1500": "O", "1550": "XXX" }
+        },
+        "expected": {
+            "height": null,
+            "current": null,
+            "next": null,
+            "active": 0,
+            "needs_height": false
+        }
+    }
+]

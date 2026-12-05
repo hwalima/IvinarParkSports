@@ -4,6 +4,7 @@ use App\Http\Controllers\Competition\BibController;
 use App\Http\Controllers\Competition\EntryController;
 use App\Http\Controllers\Competition\EntryImportController;
 use App\Http\Controllers\Competition\EntryRulesController;
+use App\Http\Controllers\Competition\JudgeController;
 use App\Http\Controllers\Competition\MeetController;
 use App\Http\Controllers\Competition\ProgrammeController;
 use App\Http\Controllers\Competition\ProgrammeItemController;
@@ -17,6 +18,22 @@ use Illuminate\Support\Facades\Route;
 Route::get('meets', MeetController::class)
     ->middleware(['auth', 'verified', 'permission:entries.manage|entries.manage-own-school|competition.manage'])
     ->name('meets.index');
+
+/*
+| Field judge pad (blueprint §9.1, §13.3). Sync takes a batch from the
+| pad's offline outbox; every change in it is idempotent by uuid.
+*/
+Route::middleware(['auth', 'verified', 'permission:results.enter-field'])
+    ->prefix('judge')
+    ->name('judge.')
+    ->group(function () {
+        Route::get('/', [JudgeController::class, 'index'])->name('index');
+        Route::get('units/{unit}', [JudgeController::class, 'pad'])->name('pad');
+        Route::get('units/{unit}/snapshot', [JudgeController::class, 'snapshot'])->name('snapshot');
+        Route::post('sync', [JudgeController::class, 'sync'])->middleware('throttle:120,1')->name('sync');
+        Route::post('units/{unit}/finish', [JudgeController::class, 'finish'])->name('finish');
+        Route::post('units/{unit}/reopen', [JudgeController::class, 'reopen'])->middleware('permission:results.confirm-field')->name('reopen');
+    });
 
 Route::middleware(['auth', 'verified'])
     ->scopeBindings()
@@ -39,6 +56,7 @@ Route::middleware(['auth', 'verified'])
         Route::middleware('permission:competition.manage')->group(function () {
             Route::post('programme/{programmeItem}/heats', [ProgrammeItemController::class, 'heats'])->name('programme.heats');
             Route::delete('programme/{programmeItem}/heats', [ProgrammeItemController::class, 'clearHeats'])->name('programme.heats.clear');
+            Route::put('programme/{programmeItem}/field-rules', [ProgrammeItemController::class, 'fieldRules'])->name('programme.field-rules');
         });
 
         Route::middleware('permission:entries.manage|entries.manage-own-school')->group(function () {

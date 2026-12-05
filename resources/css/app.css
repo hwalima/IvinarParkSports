@@ -194,6 +194,20 @@
     }
 }
 
+/* A refused entry on the judge pad. */
+@keyframes arena-shake {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-6px);
+    }
+    75% {
+        transform: translateX(6px);
+    }
+}
+
 @keyframes arena-sweep {
     from {
         transform: scaleX(0);
