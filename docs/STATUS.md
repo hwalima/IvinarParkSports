@@ -3,8 +3,8 @@
 Update this file at the end of every working session: move finished items to **Done**, keep **Next** to about five items, and log anything left open.
 
 **Phase:** 1 — District meet (MUST). **Plan week:** 2 of 10 (week of 7 Dec 2026), with roadmap weeks 1–6 built. See `ops/roadmap.md`.
-**Last checked against code:** commit `d6b912e` plus the call room (7 Dec 2026).
-**Online copy:** runs `e9b2659` (call room), deployed 7 Dec 2026. The server has no `~/.my.cnf` yet, so the pre-deploy database backup could not run.
+**Last checked against code:** commit `8aed694` plus devices and assignments (7 Dec 2026).
+**Online copy:** runs `8aed694` (call room, plus the track pads say "Timing closed" / "Race over" once a heat is closed), deployed 7 Dec 2026. The server has no `~/.my.cnf` yet, so the pre-deploy database backup could not run.
 
 ## Done
 
@@ -23,26 +23,28 @@ Update this file at the end of every working session: move finished items to **D
 - **Displays:** `displays` table, `/screen/{token}` LED/TV/OBS page with configurable canvas, six layouts, night mode, transparent background, at most 8 rows with rotating pages.
 - **Broadcast console** (`/displays`): add, edit, switch and remove screens, live previews, new link (token).
 - **Public portal** (`/live`): meets, programme with filters, heat and flight pages with start lists, live marks, race clock and status badges. No sign-in.
+- **Devices** (`/devices`, Meet Director): pads register themselves; rename, revoke with a reason (signs it out, ends remember-me, refuses its outbox), allow again, remove if it wrote nothing. Result rows carry `device_id`.
+- **Officials / event assignments** (`/events/{id}/officials`, Meet Director, Technical Delegate, referees; linked from each meet card): one writer per heat or flight for recorder, starter, timekeeper (lane/place + watch), Chief Timekeeper and call-room steward; scope whole meet, item or unit; optional device pin; watch-only officials. Enforced on sync, finish and the call room; pads show **Watch only**.
 - Online copy deployed at `sports.ivinarpark.academy` (first setup 5 Dec 2026).
 
 ## Next
 
-1. `devices` and `event_assignments` (one writer per unit, device revocation).
-2. Accreditation and signed QR tags, then the gate app (week 7).
-3. Protests table, so a protest stores who, when, why and the decision.
-4. A venue-server build with a real Reverb key, tested on the meet-day machine.
-5. Announcer "first call to the call room" from the schedule (`07-displays-and-sponsors.md` §3, week 8).
+1. Accreditation and signed QR tags, then the gate app (week 7).
+2. Protests table, so a protest stores who, when, why and the decision.
+3. A venue-server build with a real Reverb key, tested on the meet-day machine.
+4. Announcer "first call to the call room" from the schedule (`07-displays-and-sponsors.md` §3, week 8).
 
 ## Known gaps against the blueprint
 
-- No `devices` table yet; pads send a free-text `client_id`. Needed before device revocation (`05-athletics.md` §11) and gate devices.
-- No `event_assignments` yet; access is by role only, not "this judge, this unit".
+- Assignments: no "query flag" from a watching device to the lead (`04-realtime-and-sync.md` §2), and no presence list of which devices are online beyond "last seen". Changes queued on a device before it was revoked stay refused on it; the referee re-enters them if needed.
 - The call room has no gate link yet: check-in does not record a Z1/Z2 scan (`06-access-and-ticketing.md`), and the official list of who may enter Z1 comes later with accreditation.
 - Conflict-of-interest flags (official linked to a school) not built.
 - No protests table yet; the lifecycle has the `protest` and `resolve` actions but stores no protest record.
 - Team points, medals, records and qualifier export not built, so the medal/points display layout does not exist yet.
 - Displays have no `device_id` and no sponsor zone yet; announcements are only the display's own message, not the announcer console.
 - The public portal has no school pages, schedule-only view or PWA caching yet.
+
+- `deploy/build-production.sh` runs `npm ci` and `npm run build` in the working folder, not in its export: uncommitted front-end edits would ship under the wrong commit, and stopping it mid-way empties `node_modules`. It should refuse to run on a dirty tree.
 
 ## Open questions
 

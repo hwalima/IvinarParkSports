@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Competition;
 
+use App\Enums\AssignmentRole;
 use App\Enums\DisciplineType;
 use App\Http\Controllers\Controller;
 use App\Models\Unit;
@@ -9,6 +10,8 @@ use App\Results\FieldResults;
 use App\Results\FieldSettings;
 use App\Results\UnitLifecycle;
 use App\Results\VerticalOrder;
+use App\Services\Officials\Assignments;
+use App\Services\Officials\DeviceRegistry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -68,6 +71,7 @@ class JudgeController extends Controller
 
         return Inertia::render('judge/Pad', [
             'snapshot' => $snapshot,
+            'assignment' => app(Assignments::class)->forPad($unit, AssignmentRole::Recorder, $request->user()),
             'suggested_height' => $snapshot['settings']['kind'] === FieldSettings::VERTICAL
                 ? VerticalOrder::suggestNext($snapshot['settings']['heights'], $snapshot['settings']['start_height'], $snapshot['settings']['increment'])
                 : null,
@@ -98,6 +102,7 @@ class JudgeController extends Controller
      */
     public function finish(Request $request, Unit $unit, UnitLifecycle $lifecycle): RedirectResponse
     {
+        $this->ensureAssigned($request, $unit);
         $this->ensureField($unit);
         $lifecycle->apply($unit, 'finish', $request->user(), device: $request->userAgent());
         $this->toast(__('Flight finished. Results are provisional until the referee confirms them.'));
@@ -127,5 +132,13 @@ class JudgeController extends Controller
     private function ensureField(Unit $unit): void
     {
         abort_unless($this->isField($unit), 404);
+    }
+
+    /**
+     * Only the assigned recorder hands the flight to the referee (blueprint 04 §2).
+     */
+    private function ensureAssigned(Request $request, Unit $unit): void
+    {
+        app(Assignments::class)->ensure($unit, AssignmentRole::Recorder, $request->user(), app(DeviceRegistry::class)->current($request));
     }
 }

@@ -154,7 +154,7 @@ export async function dismiss(uuidToDrop: string): Promise<void> {
     await db.outbox.delete(uuidToDrop);
 }
 
-function xsrfToken(): string | null {
+export function xsrfToken(): string | null {
     const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
 
     return match ? decodeURIComponent(match[1]) : null;
@@ -313,6 +313,7 @@ class SyncWorker {
             const body = (await response.json()) as {
                 results: SyncAnswer[];
                 seqs: Record<number, number>;
+                revoked?: boolean;
             };
             await db.transaction('rw', db.outbox, async () => {
                 for (const answer of body.results) {
@@ -332,6 +333,14 @@ class SyncWorker {
                     }
                 }
             });
+
+            // A revoked device (blueprint 04 §2): the server refused the
+            // batch and ended the session. Stop sending from here.
+            if (body.revoked) {
+                this.set('signed-out');
+
+                return;
+            }
 
             this.delay = 0;
             this.set('idle', body.seqs ?? {});

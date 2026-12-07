@@ -21,6 +21,7 @@ import {
     watch,
 } from 'vue';
 import { toast } from 'vue-sonner';
+import AssignmentBanner from '@/components/judge/AssignmentBanner.vue';
 import PadConfirm from '@/components/judge/PadConfirm.vue';
 import {
     Dialog,
@@ -29,6 +30,8 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Toaster } from '@/components/ui/sonner';
+import type { PadAssignment } from '@/lib/judge/device';
+import { useDevice } from '@/lib/judge/device';
 import {
     check,
     close,
@@ -71,7 +74,18 @@ type Snapshot = {
     athletes: Athlete[];
 };
 
-const props = defineProps<{ snapshot: Snapshot }>();
+const props = defineProps<{
+    snapshot: Snapshot;
+    assignment?: PadAssignment | null;
+}>();
+
+useDevice('call_room');
+
+// One steward writes per heat or flight when the referee assigns one
+// (blueprint 05 §11); anyone else on this page only watches.
+const watchOnly = computed(
+    () => !!props.assignment?.assigned && !props.assignment.writer,
+);
 
 const snap = shallowRef<Snapshot>(props.snapshot);
 watch(
@@ -186,7 +200,12 @@ const undoing = ref<Athlete | null>(null);
 const confirmUndo = ref(false);
 
 function tap(athlete: Athlete): void {
-    if (!isOpen.value || athlete.withdrawn || pending.value.has(athlete.id)) {
+    if (
+        !isOpen.value ||
+        watchOnly.value ||
+        athlete.withdrawn ||
+        pending.value.has(athlete.id)
+    ) {
         return;
     }
     if (athlete.checked_in) {
@@ -320,6 +339,8 @@ function place(athlete: Athlete): string {
         </header>
 
         <main class="mx-auto flex max-w-3xl flex-col gap-4 px-4 pt-4">
+            <AssignmentBanner :assignment="assignment" />
+
             <div class="grid grid-cols-3 gap-3">
                 <div
                     class="animate-rise rounded-2xl border border-white/10 bg-ink-800 p-3 text-center"
@@ -417,7 +438,9 @@ function place(athlete: Athlete): string {
                         <button
                             type="button"
                             class="flex min-h-16 min-w-0 flex-1 items-center gap-3 p-3 text-left transition active:scale-[0.98] disabled:cursor-default disabled:active:scale-100"
-                            :disabled="!isOpen || athlete.withdrawn"
+                            :disabled="
+                                !isOpen || watchOnly || athlete.withdrawn
+                            "
                             :aria-pressed="athlete.checked_in"
                             :aria-label="`${athlete.name}, ${athlete.checked_in ? 'checked in. Tap to undo' : 'tap to check in'}`"
                             @click="tap(athlete)"
@@ -493,7 +516,7 @@ function place(athlete: Athlete): string {
                             >
                         </button>
                         <button
-                            v-if="isOpen && athlete.checked_in"
+                            v-if="isOpen && !watchOnly && athlete.checked_in"
                             type="button"
                             class="grid w-14 shrink-0 animate-in place-items-center border-l border-white/10 text-white/60 transition duration-300 fade-in hover:bg-white/10 hover:text-white"
                             :aria-label="`Bib and notes for ${athlete.name}`"
@@ -514,6 +537,7 @@ function place(athlete: Athlete): string {
         </main>
 
         <footer
+            v-if="!watchOnly"
             class="fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-ink/95 backdrop-blur"
         >
             <div

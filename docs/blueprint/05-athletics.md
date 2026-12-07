@@ -122,7 +122,7 @@ As built (`App\Results\CallRoom`, `/call-room`, permission `callroom.check-in`):
 - ✅ Corrections are new versions with a reason; the old version stays visible.
 - ⬜ **Conflict of interest:** officials are linked to their school. An official entering or correcting a result for an athlete from their own school is **flagged** for the referee (configurable to block). Applies to IPA like any other school.
 - ⬜ **Protests:** team manager files in the app (time-stamped against the window); referee decides; appeal to the Jury of Appeal; outcome recorded; results change only through the normal correction path.
-- ⬜ **Device control:** officials' devices registered; a lost device revoked at once (its outbox is refused from then on).
+- ✅ **Device control:** officials' devices register themselves; a lost device is revoked at once from `/devices` (signed out, its outbox refused from then on). One writer per unit through event assignments.
 
 ## 12. Testing
 

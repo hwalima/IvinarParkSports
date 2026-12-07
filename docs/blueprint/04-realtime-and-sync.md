@@ -10,8 +10,10 @@ Each heat or flight is a **unit** with its own state, officials, sequence counte
 
 - Each unit has one **lead device** per data type: the recorder for attempts, the starter for start signals, one device per timekeeper per lane (or place) for hand times, the photo-finish judge for photo times.
 - Other assigned devices see the data live but cannot write it; they can raise a **query flag** to the lead.
-- If the lead device fails, the referee moves the writer role to another device in one tap.
-- Until `event_assignments` exists (`03-data-model.md`), writing is controlled by role permission only. Build the assignment check before the District meet.
+- If the lead device fails, the referee moves the writer role to another official or device by editing the assignment on the meet's **Officials** page (`/events/{id}/officials`).
+- **Built.** `App\Services\Officials\Assignments` checks every new change in `/results/sync`, plus finish (track desk, field recorder) and the call room. The most specific assignment wins: unit, then programme item, then whole meet. With no assignment for a role, the role permission alone decides, as before. A change already stored is still answered `duplicate`, so idempotency is unchanged.
+- Pads register as devices on open (`POST /devices/register` with their outbox uuid). A pad whose official is not the writer shows **Watch only** and locks its buttons; an assigned timekeeper's lane and watch are fixed on the pad.
+- The query flag to the lead is not built yet.
 
 ## 3. How a write happens (server)
 

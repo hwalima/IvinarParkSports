@@ -28,6 +28,9 @@ use Illuminate\Support\Str;
  */
 class FieldResults
 {
+    /** The device of the change being applied (blueprint 05 §11). */
+    private ?int $deviceId = null;
+
     public const OK = 'ok';
 
     public const DUPLICATE = 'duplicate';
@@ -147,8 +150,9 @@ class FieldResults
      * @param  array<string, mixed>  $item
      * @return array{uuid: string|null, status: string, message?: string, current?: array<string, mixed>|null, seq?: int}
      */
-    public function apply(Unit $unit, array $item, User $user, ?string $clientId = null): array
+    public function apply(Unit $unit, array $item, User $user, ?string $clientId = null, ?int $deviceId = null): array
     {
+        $this->deviceId = $deviceId;
         $uuid = is_string($item['uuid'] ?? null) && Str::isUuid($item['uuid']) ? strtolower($item['uuid']) : null;
 
         if ($uuid === null) {
@@ -344,6 +348,7 @@ class FieldResults
             'supersedes_id' => $current?->id,
             'entered_by' => $user->id,
             'client_id' => $clientId,
+            'device_id' => $this->deviceId,
             'entered_at' => $this->enteredAt($item['entered_at'] ?? null),
         ]);
         $attempt->unit()->associate($unit);

@@ -17,3 +17,4 @@ require __DIR__.'/setup.php';
 require __DIR__.'/registry.php';
 require __DIR__.'/competition.php';
 require __DIR__.'/live.php';
+require __DIR__.'/officials.php';

@@ -18,11 +18,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonInterface|null $recalled_at
  * @property int|null $entered_by
  * @property string|null $client_id
+ * @property int|null $device_id
  * @property CarbonInterface $created_at
  */
 class StartSignal extends Model
 {
-    protected $fillable = ['uuid', 'server_time_ms', 'source', 'recalled_at', 'entered_by', 'client_id'];
+    protected $fillable = ['uuid', 'server_time_ms', 'source', 'recalled_at', 'entered_by', 'client_id', 'device_id'];
 
     /**
      * @return BelongsTo<Unit, $this>

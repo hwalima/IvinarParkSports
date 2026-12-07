@@ -7,6 +7,7 @@ import {
     ListOrdered,
     Lock,
     Medal,
+    UserCog,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import EmptyState from '@/components/arena/EmptyState.vue';
@@ -18,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { daysUntil, formatDate, formatDateRange } from '@/lib/format';
 import { entries, programme, startLists } from '@/routes/events';
 import { index as meetsIndex } from '@/routes/meets';
+import { index as officialsIndex } from '@/routes/officials';
 import type { CompetitionEvent } from '@/types/arena';
 
 type Meet = CompetitionEvent & {
@@ -29,7 +31,12 @@ type Meet = CompetitionEvent & {
 const props = defineProps<{
     meets: Meet[];
     scope: 'all' | 'school';
-    can: { programme: boolean; startLists: boolean; entries: boolean };
+    can: {
+        programme: boolean;
+        startLists: boolean;
+        entries: boolean;
+        officials: boolean;
+    };
 }>();
 
 defineOptions({
@@ -224,6 +231,16 @@ function countdown(meet: Meet): string {
                         <a :href="startLists(meet.id).url" target="_blank">
                             <FileText class="size-4" /> Start lists
                         </a>
+                    </Button>
+                    <Button
+                        v-if="can.officials"
+                        size="sm"
+                        variant="outline"
+                        as-child
+                    >
+                        <Link :href="officialsIndex(meet.id)">
+                            <UserCog class="size-4" /> Officials
+                        </Link>
                     </Button>
                 </footer>
             </article>

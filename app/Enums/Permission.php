@@ -19,6 +19,7 @@ enum Permission: string
     case EntriesManage = 'entries.manage';
     case EntriesManageOwnSchool = 'entries.manage-own-school';
     case CompetitionManage = 'competition.manage';
+    case AssignmentsManage = 'assignments.manage';
 
     // Results (blueprint 05 §5–8). Writes are further limited per event by assignments.
     case ResultsStart = 'results.start';

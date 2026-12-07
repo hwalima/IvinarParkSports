@@ -10,11 +10,14 @@ import {
 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
+import AssignmentBanner from '@/components/judge/AssignmentBanner.vue';
 import HorizontalPad from '@/components/judge/HorizontalPad.vue';
 import PadConfirm from '@/components/judge/PadConfirm.vue';
 import SyncBadge from '@/components/judge/SyncBadge.vue';
 import VerticalPad from '@/components/judge/VerticalPad.vue';
 import { Toaster } from '@/components/ui/sonner';
+import type { PadAssignment } from '@/lib/judge/device';
+import { useDevice } from '@/lib/judge/device';
 import type { Snapshot } from '@/lib/judge/pad';
 import { metres, usePad } from '@/lib/judge/pad';
 import { finish, index as judgeIndex, reopen } from '@/routes/judge';
@@ -23,10 +26,12 @@ import { login } from '@/routes';
 const props = defineProps<{
     snapshot: Snapshot;
     suggested_height: number | null;
+    assignment?: PadAssignment | null;
     can: { confirm: boolean; manage: boolean };
 }>();
 
 const pad = usePad(props.snapshot);
+useDevice('judge');
 
 // After finish or reopen the page props carry a fresh snapshot.
 watch(
@@ -37,7 +42,12 @@ watch(
 );
 
 const unit = computed(() => pad.snap.value.unit);
-const readOnly = computed(() => !unit.value.accepts_results);
+const closed = computed(() => !unit.value.accepts_results);
+// One recorder per flight (blueprint 05 §11): others on this flight watch.
+const watchOnly = computed(
+    () => !!props.assignment?.assigned && !props.assignment.writer,
+);
+const readOnly = computed(() => closed.value || watchOnly.value);
 const flightLabel = computed(() =>
     unit.value.flights > 1
         ? `Flight ${String.fromCharCode(64 + unit.value.number)}`
@@ -135,7 +145,7 @@ function describe(item: (typeof pad.problems.value)[number]): string {
                     @retry="pad.retry()"
                 />
                 <button
-                    v-if="unit.status === 'in_progress'"
+                    v-if="unit.status === 'in_progress' && !watchOnly"
                     type="button"
                     :disabled="busy"
                     class="hidden h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-ink transition hover:bg-gold active:scale-95 sm:inline-flex"
@@ -199,7 +209,7 @@ function describe(item: (typeof pad.problems.value)[number]): string {
             </TransitionGroup>
 
             <div
-                v-if="readOnly"
+                v-if="closed"
                 class="flex flex-wrap items-center gap-3 rounded-2xl border border-info/50 bg-info/10 p-4"
             >
                 <Lock class="size-5 text-blue-300" />
@@ -225,6 +235,8 @@ function describe(item: (typeof pad.problems.value)[number]): string {
                     <LockOpen class="size-4" /> Reopen for judges
                 </button>
             </div>
+
+            <AssignmentBanner :assignment="assignment" />
 
             <div
                 v-if="pad.status.value === 'signed-out'"
@@ -254,7 +266,7 @@ function describe(item: (typeof pad.problems.value)[number]): string {
             />
 
             <button
-                v-if="unit.status === 'in_progress'"
+                v-if="unit.status === 'in_progress' && !watchOnly"
                 type="button"
                 :disabled="busy"
                 class="flex h-14 items-center justify-center gap-2 rounded-2xl bg-white font-bold text-ink transition hover:bg-gold active:scale-95 sm:hidden"
