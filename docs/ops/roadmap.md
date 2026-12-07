@@ -13,7 +13,7 @@ Facility handover in the project charter: 29 January 2027. District meet: Februa
 | 5          | Starter + timekeeper pads, clock sync, hand-timing rule, referee sign-off, state machine                                                                                     | ✅    |
 | —          | _Festive break (~24 Dec – 5 Jan): limited work, testing only_                                                                                                                |       |
 | 6          | Scoreboards with configurable LED canvas, polling + Reverb, public portal, call room                                                                                         | ✅    |
-| 7          | Devices + assignments ✅ (7 Dec), accreditation + signed QR tags, gate app, headcount, staff attendance                                                                                 | ⬜    |
+| 7          | Devices + assignments ✅ (7 Dec), accreditation + signed QR tags, gate app, headcount, staff attendance                                                                      | ⬜    |
 | 8          | Announcer console, points/medals/records, qualifiers, reports, results push to the online copy; **venue network + Starlink install**; Screen Player PC on the **LED screen** | ⬜    |
 | 9          | Load test, **full rehearsal at the venue on the real LED screen**, failover test, fixes                                                                                      | ⬜    |
 | 10         | Freeze; train officials and the NASH technical team; go-live                                                                                                                 | ⬜    |
