@@ -152,7 +152,7 @@ const countdown = computed(() => {
     return { big: 'LIVE', small: 'it is on now' };
 });
 
-// Phase 1 modules (blueprint §17). Each tile becomes a link as it ships.
+// Phase 1 modules (docs/ops/roadmap.md). Each tile becomes a link as it ships.
 const upcoming = [
     { icon: ClipboardList, title: 'Entries & start lists', week: 'Week 3' },
     { icon: Timer, title: 'Judge & timing pads', week: 'Weeks 4–5' },

@@ -17,7 +17,7 @@ use Inertia\Response;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
- * Entries from Excel/CSV: upload → preview → import (blueprint §7.3).
+ * Entries from Excel/CSV: upload → preview → import (blueprint 05 §3).
  */
 class EntryImportController extends Controller
 {

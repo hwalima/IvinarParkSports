@@ -15,7 +15,7 @@ use App\Http\Controllers\Competition\TrackController;
 use Illuminate\Support\Facades\Route;
 
 /*
-| Athletics competition (blueprint §7.3, §7.4): the meet programme, entries,
+| Athletics competition (blueprint 05 §3, 05 §4): the meet programme, entries,
 | bibs, seeding into heats or flights, and start lists.
 */
 Route::get('meets', MeetController::class)
@@ -23,7 +23,7 @@ Route::get('meets', MeetController::class)
     ->name('meets.index');
 
 /*
-| Every pad's offline outbox sends here (blueprint §9.1). Each change is
+| Every pad's offline outbox sends here (blueprint 04 §4). Each change is
 | idempotent by uuid and checked against the official's role.
 */
 Route::post('results/sync', ResultsSyncController::class)
@@ -31,7 +31,7 @@ Route::post('results/sync', ResultsSyncController::class)
     ->name('results.sync');
 
 /*
-| Field judge pad (blueprint §9.1, §13.3).
+| Field judge pad (blueprint 05 §6, 07 §7).
 */
 Route::middleware(['auth', 'verified', 'permission:results.enter-field'])
     ->prefix('judge')
@@ -45,7 +45,7 @@ Route::middleware(['auth', 'verified', 'permission:results.enter-field'])
     });
 
 /*
-| Track pads (blueprint §7.5): starter, timekeepers, Chief Timekeeper's desk.
+| Track pads (blueprint 05 §7): starter, timekeepers, Chief Timekeeper's desk.
 */
 Route::middleware(['auth', 'verified', 'permission:results.start|results.enter-track'])
     ->prefix('track')
@@ -59,7 +59,7 @@ Route::middleware(['auth', 'verified', 'permission:results.start|results.enter-t
     });
 
 /*
-| Referees' results desk (blueprint §7.4): sign-off, protests, publishing.
+| Referees' results desk (blueprint 05 §5): sign-off, protests, publishing.
 */
 Route::middleware(['auth', 'verified', 'permission:results.confirm-track|results.confirm-field|results.publish|protests.rule'])
     ->prefix('results')

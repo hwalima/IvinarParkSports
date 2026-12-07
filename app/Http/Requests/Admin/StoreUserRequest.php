@@ -42,7 +42,7 @@ class StoreUserRequest extends FormRequest
     }
 
     /**
-     * The school a Team Manager enters athletes for (blueprint §7.3).
+     * The school a Team Manager enters athletes for (blueprint 05 §3).
      *
      * @return list<mixed>
      */

@@ -11,7 +11,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * A display device's page (blueprint §10). The token in the address is
+ * A display device's page (blueprint 07 §1). The token in the address is
  * the screen's only key: no sign-in, so a TV or the LED player can open it.
  */
 class ScreenController extends Controller

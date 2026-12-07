@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
 /**
- * A screen at the venue (blueprint §10): what it shows is set from the
+ * A screen at the venue (blueprint 07 §1): what it shows is set from the
  * Broadcast console and pushed to it live.
  *
  * @property int $id

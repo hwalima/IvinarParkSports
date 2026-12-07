@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * An athletics discipline in the catalogue (100m, Triple jump...). A meet's
- * programme offers disciplines per age group (blueprint §7.1).
+ * programme offers disciplines per age group (blueprint 05 §1).
  *
  * @property int $id
  * @property string $code

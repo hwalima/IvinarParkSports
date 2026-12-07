@@ -9,7 +9,7 @@ import { metres, parseLength } from '@/lib/judge/pad';
 
 /**
  * Long jump, triple jump and throws: competition order, one attempt at a
- * time, the top-N cut and reversed order after it (blueprint §7.6).
+ * time, the top-N cut and reversed order after it (blueprint 05 §6).
  */
 const props = defineProps<{
     pad: ReturnType<typeof usePad>;

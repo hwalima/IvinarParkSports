@@ -3,7 +3,7 @@
 namespace App\Results;
 
 /**
- * Ranks horizontal jumps and throws (blueprint §7.6, World Athletics TR 25.22):
+ * Ranks horizontal jumps and throws (blueprint 05 §6, World Athletics TR 25.22):
  *
  *  - the best valid mark ranks first;
  *  - a tie is broken by the second-best mark, then the third-best, and so on

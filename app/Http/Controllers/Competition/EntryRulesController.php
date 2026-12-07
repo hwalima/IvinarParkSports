@@ -8,7 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
- * Entry rules for one meet (blueprint §7.3), kept in the event's settings.
+ * Entry rules for one meet (blueprint 05 §3), kept in the event's settings.
  */
 class EntryRulesController extends Controller
 {

@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Meet programme, entries, bibs and the first competition structure:
- * rounds → units (heats or flights) → start positions (blueprint §8.3).
+ * rounds → units (heats or flights) → start positions (blueprint 03).
  */
 return new class extends Migration
 {

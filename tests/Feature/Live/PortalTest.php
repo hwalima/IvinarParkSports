@@ -10,7 +10,7 @@ use App\Models\Unit;
 use Inertia\Testing\AssertableInertia as Assert;
 
 /**
- * The public results portal (blueprint §11): no sign-in.
+ * The public results portal (blueprint 07 §5): no sign-in.
  */
 class PortalTest extends LiveTestCase
 {

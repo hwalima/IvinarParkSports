@@ -7,7 +7,7 @@ use App\Http\Controllers\Live\ScreenController;
 use Illuminate\Support\Facades\Route;
 
 /*
-| Public, no sign-in (blueprint §10, §11). Screens and spectators on the
+| Public, no sign-in (blueprint 07 §1, 07 §5). Screens and spectators on the
 | venue Wi-Fi share one address, so the limits are per address and generous.
 */
 Route::middleware('throttle:3000,1')->group(function () {
@@ -23,7 +23,7 @@ Route::middleware('throttle:3000,1')->group(function () {
 });
 
 /*
-| The Broadcast console (blueprint §10.3).
+| The Broadcast console (blueprint 07 §1).
 */
 Route::middleware(['auth', 'verified', 'permission:displays.control'])
     ->prefix('displays')

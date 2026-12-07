@@ -13,7 +13,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The public results portal (blueprint §11): meets, their programme and
+ * The public results portal (blueprint 07 §5): meets, their programme and
  * every heat's start list and results, live. No sign-in.
  */
 class PortalController extends Controller

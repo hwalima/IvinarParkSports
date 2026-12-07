@@ -15,7 +15,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Track pads (blueprint §7.5, §13.3): the starter, the timekeepers and the
+ * Track pads (blueprint 05 §7, 07 §7): the starter, the timekeepers and the
  * Chief Timekeeper's desk. Changes arrive through the outbox at
  * results/sync; this controller serves the pages and snapshots.
  */

@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Display devices (blueprint §10): the LED screen, TVs, the OBS overlay.
+ * Display devices (blueprint 07 §1): the LED screen, TVs, the OBS overlay.
  * Each opens /screen/{token}; the Broadcast console sets what it shows.
  * The token is the screen's only key, so it is long and random.
  */

@@ -3,7 +3,7 @@
 namespace App\Enums;
 
 /**
- * What sort of event this is (blueprint §1.3). The shared platform (dates,
+ * What sort of event this is (blueprint 01 §2). The shared platform (dates,
  * spaces, gates, screens, audit) works for every kind; modules switch on by
  * kind, e.g. athletics meets get age groups, entries and results.
  */

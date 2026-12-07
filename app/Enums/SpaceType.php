@@ -3,7 +3,7 @@
 namespace App\Enums;
 
 /**
- * Kinds of space at the venue (blueprint §7.17). Athletics areas keep their
+ * Kinds of space at the venue (blueprint 09 §1). Athletics areas keep their
  * short codes; the rest serve football, hire and shows.
  */
 enum SpaceType: string

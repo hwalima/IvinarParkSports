@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Field results (blueprint §8.4): every attempt is a row, written once.
+ * Field results (blueprint 03): every attempt is a row, written once.
  * A correction adds a new version that supersedes the old row, so the
  * history stays visible. Units gain a change counter (seq) that screens
  * and judge pads watch, and their own settings (bar heights).

@@ -10,7 +10,7 @@ import { getJson, useLive } from '@/lib/live/useLive';
 import { state as stateRoute } from '@/routes/screen';
 
 /**
- * A display device (blueprint §10): the LED screen, a TV or an OBS overlay.
+ * A display device (blueprint 07 §1): the LED screen, a TV or an OBS overlay.
  * What it shows is set from the Broadcast console; it follows changes live
  * over the socket, or by polling where there is none.
  */

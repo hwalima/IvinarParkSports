@@ -13,7 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Takes a batch from any pad's outbox (blueprint §9.1): field attempts go
+ * Takes a batch from any pad's outbox (blueprint 04 §4): field attempts go
  * to FieldResults, starts, watches and codes to TrackResults. Each change
  * gets its own answer, so one refused change never blocks the rest.
  */

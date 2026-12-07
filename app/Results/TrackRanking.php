@@ -3,7 +3,7 @@
 namespace App\Results;
 
 /**
- * Places in a heat from official times (blueprint §7.5).
+ * Places in a heat from official times (blueprint 05 §7).
  *
  * Fastest first. Equal times are split by the finishing order from the
  * place judges when it is known; otherwise the athletes share the place.

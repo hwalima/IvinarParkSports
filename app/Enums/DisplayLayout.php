@@ -3,7 +3,7 @@
 namespace App\Enums;
 
 /**
- * What a display device shows (blueprint §10.2).
+ * What a display device shows (blueprint 07 §1).
  */
 enum DisplayLayout: string
 {

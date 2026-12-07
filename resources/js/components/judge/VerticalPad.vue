@@ -17,7 +17,7 @@ import { metres } from '@/lib/judge/pad';
 
 /**
  * High jump and pole vault: the bar, three attempts per height in
- * rotation, count-back standings (blueprint §7.6).
+ * rotation, count-back standings (blueprint 05 §6).
  */
 const props = defineProps<{
     pad: ReturnType<typeof usePad>;

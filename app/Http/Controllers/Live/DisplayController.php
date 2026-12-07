@@ -17,7 +17,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The Broadcast console (blueprint §10.3): every screen at the venue, what
+ * The Broadcast console (blueprint 07 §1): every screen at the venue, what
  * it shows, and a one-tap switch between layouts.
  */
 class DisplayController extends Controller

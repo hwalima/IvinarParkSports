@@ -3,7 +3,7 @@ name: build production
 # After the tests pass on main, build a ready-to-run copy of the app
 # (vendor/ without dev packages + the built front end) and commit it to the
 # `production` branch. cPanel pulls that branch and runs .cpanel.yml, so the
-# shared host never needs Node or Composer. See docs/DEPLOY.md.
+# shared host never needs Node or Composer. See docs/ops/deploy-cpanel.md.
 
 on:
   workflow_run:

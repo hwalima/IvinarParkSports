@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * A bookable part of the venue (blueprint §7.17): the track, a field area,
+ * A bookable part of the venue (blueprint 09 §1): the track, a field area,
  * the pitch, the hall, parking...
  *
  * @property int $id

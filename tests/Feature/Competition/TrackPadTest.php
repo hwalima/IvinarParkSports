@@ -22,7 +22,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
- * Track pads (blueprint §7.5): the starter's START and recalls, the
+ * Track pads (blueprint 05 §7): the starter's START and recalls, the
  * timekeepers' watches and the hand-timing rule, the Chief Timekeeper's
  * desk, and the referee's sign-off through to publishing.
  */

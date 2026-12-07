@@ -114,7 +114,7 @@ ln -sfn "$APP/storage/app/public" "$WEB/storage"
 # --- First deploy: stop here until .env is in place ---
 if [ ! -f "$APP/.env" ]; then
     say "Files are in place, but $APP/.env does not exist yet."
-    say "Create it from $APP/.env.example (see docs/DEPLOY.md), then deploy again."
+    say "Create it from $APP/.env.example (see docs/ops/deploy-cpanel.md), then deploy again."
     exit 0
 fi
 

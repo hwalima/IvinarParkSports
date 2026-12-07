@@ -16,7 +16,7 @@ import LaneRow from './LaneRow.vue';
 import RaceClock from './RaceClock.vue';
 
 /**
- * The starter's phone (blueprint §7.5, §12.2): START on the gun, RECALL on a
+ * The starter's phone (blueprint 05 §7, 08 §7): START on the gun, RECALL on a
  * false start, and DNS or false-start cards per lane.
  */
 const props = defineProps<{ pad: TrackPad; readOnly: boolean }>();

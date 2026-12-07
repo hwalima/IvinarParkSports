@@ -13,7 +13,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
  * One line of a meet programme: a discipline for one age group, e.g.
- * "Girls U17 100m", placed in a session and a space (blueprint §7.1).
+ * "Girls U17 100m", placed in a session and a space (blueprint 05 §1).
  *
  * @property int $id
  * @property int $event_id

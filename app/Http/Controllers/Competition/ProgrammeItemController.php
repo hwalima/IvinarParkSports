@@ -29,7 +29,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * One programme item: its entries and its heats or flights (blueprint §7.4).
+ * One programme item: its entries and its heats or flights (blueprint 05 §4).
  */
 class ProgrammeItemController extends Controller
 {
@@ -175,7 +175,7 @@ class ProgrammeItemController extends Controller
 
     /**
      * Field rules for the round: attempts, the cut to the top N, and the
-     * bar for vertical jumps (blueprint §7.6).
+     * bar for vertical jumps (blueprint 05 §6).
      */
     public function fieldRules(Request $request, Event $event, ProgrammeItem $programmeItem): RedirectResponse
     {
@@ -228,7 +228,7 @@ class ProgrammeItemController extends Controller
 
     /**
      * How the heats are hand-timed: by lane or by finishing place, and how
-     * many watches per lane (blueprint §7.5). Locked once a heat starts.
+     * many watches per lane (blueprint 05 §7). Locked once a heat starts.
      */
     public function trackRules(Request $request, Event $event, ProgrammeItem $programmeItem): RedirectResponse
     {

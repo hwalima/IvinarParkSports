@@ -6,7 +6,7 @@ use App\Http\Controllers\Registry\OrganisationController;
 use Illuminate\Support\Facades\Route;
 
 /*
-| Registry (blueprint §7.2): schools and regions, athletes, Excel import.
+| Registry (blueprint 05 §2): schools and regions, athletes, Excel import.
 */
 Route::middleware(['auth', 'verified', 'permission:registry.manage'])
     ->prefix('registry')

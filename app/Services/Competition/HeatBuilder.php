@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Random\Randomizer;
 
 /**
- * Seeds a programme item's entries into heats or flights (blueprint §7.4):
+ * Seeds a programme item's entries into heats or flights (blueprint 05 §4):
  *
  *  - rank by seed mark (best first; entries without a mark drawn at random
  *    after them);

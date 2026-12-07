@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * The starter's START on the synced clock (blueprint §12.2). A recall after
+ * The starter's START on the synced clock (blueprint 08 §7). A recall after
  * a false start marks it recalled; the heat then waits for a new START.
  *
  * @property int $id

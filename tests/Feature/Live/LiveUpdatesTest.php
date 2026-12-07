@@ -11,7 +11,7 @@ use Illuminate\Broadcasting\Channel;
 use Illuminate\Support\Facades\Event as Events;
 
 /**
- * Every change to a heat pings the screens (blueprint §10, §11).
+ * Every change to a heat pings the screens (blueprint 07 §1, 07 §5).
  */
 class LiveUpdatesTest extends LiveTestCase
 {

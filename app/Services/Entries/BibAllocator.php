@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Bib numbers for an event (blueprint §7.3). Everyone entered, including
+ * Bib numbers for an event (blueprint 05 §3). Everyone entered, including
  * relay squad members, gets one; numbers run school by school, then by
  * surname, so a school's athletes carry neighbouring bibs. Existing bibs are
  * never changed, so printed bibs stay valid.

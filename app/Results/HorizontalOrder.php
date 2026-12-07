@@ -3,7 +3,7 @@
 namespace App\Results;
 
 /**
- * Competition order for horizontal jumps and throws (blueprint §7.4, §7.6):
+ * Competition order for horizontal jumps and throws (blueprint 05 §4, 05 §6):
  *
  *  - rounds 1 to $cut run in the drawn start order;
  *  - after round $cut only the best $finalists continue (everyone if there

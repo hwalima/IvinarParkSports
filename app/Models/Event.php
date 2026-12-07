@@ -18,7 +18,7 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
- * Anything that happens at the venue (blueprint §1.3). A "meet" is an event
+ * Anything that happens at the venue (blueprint 01 §2). A "meet" is an event
  * of kind athletics_meet; football, hire, shows and general events share the
  * same dates, sessions, space bookings and audit trail.
  *
@@ -123,7 +123,7 @@ class Event extends Model
     }
 
     /**
-     * Entry rules with defaults filled in (blueprint §7.3).
+     * Entry rules with defaults filled in (blueprint 05 §3).
      *
      * @return array{per_school_per_item: int, items_per_athlete: int, relay_reserves: int, bib_start: int}
      */

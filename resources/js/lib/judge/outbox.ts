@@ -3,7 +3,7 @@ import type { Table } from 'dexie';
 import { sync as syncRoute } from '@/routes/results';
 
 /**
- * The judge pad's outbox (blueprint §9.1, P3 offline first).
+ * The judge pad's outbox (blueprint 04 §4, principle P2).
  *
  * Every change is written to IndexedDB on the device first, so a dropped
  * network or a closed tab loses nothing. A worker sends the queue in
@@ -30,7 +30,7 @@ export type HeightsChange = {
     heights: number[];
 };
 
-/* Track (blueprint §7.5). Times are ms on the server's clock. */
+/* Track (blueprint 05 §7). Times are ms on the server's clock. */
 export type StartChange = {
     type: 'start';
     at: number;

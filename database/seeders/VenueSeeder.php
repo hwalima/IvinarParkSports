@@ -7,7 +7,7 @@ use App\Models\Venue;
 use Illuminate\Database\Seeder;
 
 /**
- * The host venue and its bookable spaces (blueprint §7.17). Idempotent:
+ * The host venue and its bookable spaces (blueprint 09 §1). Idempotent:
  * spaces the Venue Manager renamed or edited are left alone.
  */
 class VenueSeeder extends Seeder

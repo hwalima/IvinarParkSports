@@ -19,7 +19,7 @@ use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
 
 /**
- * Entries from Excel/CSV (blueprint §7.3): one row per athlete per event.
+ * Entries from Excel/CSV (blueprint 05 §3): one row per athlete per event.
  * Same two steps as the athlete import: preview() checks every row against
  * the entry rules, commit() creates the rows still marked ok.
  */

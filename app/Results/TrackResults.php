@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
 
 /**
  * Records a heat: the starter's START and recalls, the timekeepers' watches,
- * athlete codes, wind and the finishing order (blueprint §7.5, §12).
+ * athlete codes, wind and the finishing order (blueprint 05 §7, 04 §7).
  * Works like FieldResults: every change has a uuid, corrections name the
  * version they replace, writes for a heat are serialised and bump its seq.
  *

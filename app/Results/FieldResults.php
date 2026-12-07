@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 
 /**
  * Records field attempts and builds the state a judge pad or screen needs
- * (blueprint §7.6, §9.1, §10).
+ * (blueprint 05 §6, 04 §3–4).
  *
  *  - Every write carries a client uuid, so sending it twice is harmless.
  *  - Changing an attempt must name the version it replaces; if someone else

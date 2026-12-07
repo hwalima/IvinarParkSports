@@ -9,7 +9,7 @@ use App\Models\Unit;
 use Inertia\Testing\AssertableInertia as Assert;
 
 /**
- * Display devices open /screen/{token} with no sign-in (blueprint §10).
+ * Display devices open /screen/{token} with no sign-in (blueprint 07 §1).
  */
 class ScreenTest extends LiveTestCase
 {

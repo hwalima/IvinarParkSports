@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Event as Events;
 use Inertia\Testing\AssertableInertia as Assert;
 
 /**
- * The Broadcast console (blueprint §10.3): add, change and remove screens.
+ * The Broadcast console (blueprint 07 §1): add, change and remove screens.
  */
 class DisplayConsoleTest extends LiveTestCase
 {

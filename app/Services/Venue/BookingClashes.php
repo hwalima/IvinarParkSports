@@ -8,7 +8,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
 /**
- * Space clash rules (blueprint §7.17): two confirmed bookings of a space may
+ * Space clash rules (blueprint 09 §1): two confirmed bookings of a space may
  * never overlap; anything involving a hold is only a warning. Setup and
  * teardown time count on both sides.
  */

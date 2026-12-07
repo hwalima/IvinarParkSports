@@ -8,7 +8,7 @@ use App\Models\Discipline;
 use Illuminate\Database\Seeder;
 
 /**
- * Standard athletics disciplines (blueprint §7.1). Idempotent: existing codes are
+ * Standard athletics disciplines (blueprint 05 §1). Idempotent: existing codes are
  * left as the Meet Director edited them.
  */
 class DisciplineSeeder extends Seeder

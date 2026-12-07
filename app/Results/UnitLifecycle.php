@@ -10,7 +10,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * The state machine every heat and flight goes through after it starts
- * (blueprint §7.4):
+ * (blueprint 05 §5):
  *
  *   IN_PROGRESS ─finish→ PROVISIONAL ─sign→ OFFICIAL ─(window closes)→ FINAL ─publish→ PUBLISHED
  *        │  ↑                 │  ↑            │   │
