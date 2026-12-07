@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonInterface|null $superseded_at
  * @property int|null $entered_by
  * @property string|null $client_id
+ * @property int|null $device_id
  */
 class Performance extends Model
 {
@@ -39,7 +40,7 @@ class Performance extends Model
 
     protected $fillable = [
         'uuid', 'start_position_id', 'status', 'dq_rule', 'warned', 'time_ms', 'version',
-        'supersedes_id', 'superseded_at', 'entered_by', 'client_id',
+        'supersedes_id', 'superseded_at', 'entered_by', 'client_id', 'device_id',
     ];
 
     /**

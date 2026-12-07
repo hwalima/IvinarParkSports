@@ -6,6 +6,7 @@ import {
     Medal,
     LayoutGrid,
     ListChecks,
+    Smartphone,
     MapPinned,
     Ruler,
     CalendarRange,
@@ -34,6 +35,7 @@ import { index as usersIndex } from '@/routes/admin/users';
 import { index as athletesIndex } from '@/routes/registry/athletes';
 import { index as organisationsIndex } from '@/routes/registry/organisations';
 import { index as callRoomIndex } from '@/routes/callroom';
+import { index as devicesIndex } from '@/routes/devices';
 import { index as displaysIndex } from '@/routes/displays';
 import { index as eventsIndex } from '@/routes/events';
 import { index as liveIndex } from '@/routes/live';
@@ -97,6 +99,7 @@ const allGroups: NavGroup[] = [
                     'entries.manage',
                     'entries.manage-own-school',
                     'competition.manage',
+                    'assignments.manage',
                 ],
             },
             {
@@ -171,6 +174,12 @@ const allGroups: NavGroup[] = [
                 href: usersIndex(),
                 icon: Users,
                 permission: 'users.manage',
+            },
+            {
+                title: 'Devices',
+                href: devicesIndex(),
+                icon: Smartphone,
+                permission: 'devices.manage',
             },
         ],
     },

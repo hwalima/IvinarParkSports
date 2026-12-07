@@ -31,6 +31,9 @@ use Illuminate\Support\Str;
  */
 class TrackResults
 {
+    /** The device of the change being applied (blueprint 05 §11). */
+    private ?int $deviceId = null;
+
     public const OK = FieldResults::OK;
 
     public const DUPLICATE = FieldResults::DUPLICATE;
@@ -200,8 +203,9 @@ class TrackResults
      * @param  array<string, mixed>  $item
      * @return array{uuid: string|null, status: string, message?: string, current?: array<string, mixed>|null, seq?: int}
      */
-    public function apply(Unit $unit, array $item, User $user, ?string $clientId = null): array
+    public function apply(Unit $unit, array $item, User $user, ?string $clientId = null, ?int $deviceId = null): array
     {
+        $this->deviceId = $deviceId;
         $uuid = is_string($item['uuid'] ?? null) && Str::isUuid($item['uuid']) ? strtolower($item['uuid']) : null;
         if ($uuid === null) {
             return ['uuid' => null, 'status' => self::REJECTED, 'message' => 'Missing or invalid uuid.'];
@@ -278,6 +282,7 @@ class TrackResults
             'source' => in_array($item['source'] ?? null, ['button', 'audio'], true) ? $item['source'] : 'button',
             'entered_by' => $user->id,
             'client_id' => $clientId,
+            'device_id' => $this->deviceId,
         ]);
         $signal->unit()->associate($unit);
         $signal->save();
@@ -390,6 +395,7 @@ class TrackResults
             'supersedes_id' => $current?->id,
             'entered_by' => $user->id,
             'client_id' => $clientId,
+            'device_id' => $this->deviceId,
         ]);
         $time->unit()->associate($unit);
         $time->save();
@@ -454,6 +460,7 @@ class TrackResults
             'supersedes_id' => $current?->id,
             'entered_by' => $user->id,
             'client_id' => $clientId,
+            'device_id' => $this->deviceId,
         ]);
         $performance->unit()->associate($unit);
         $performance->save();

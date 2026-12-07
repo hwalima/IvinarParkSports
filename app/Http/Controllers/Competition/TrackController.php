@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Competition;
 
+use App\Enums\AssignmentRole;
 use App\Enums\DisciplineType;
 use App\Http\Controllers\Controller;
 use App\Models\Unit;
 use App\Results\TrackResults;
 use App\Results\TrackSettings;
 use App\Results\UnitLifecycle;
+use App\Services\Officials\Assignments;
+use App\Services\Officials\DeviceRegistry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -70,6 +73,11 @@ class TrackController extends Controller
         return Inertia::render('track/Pad', [
             'role' => $role,
             'snapshot' => $results->snapshot($unit),
+            'assignment' => app(Assignments::class)->forPad($unit, match ($role) {
+                'starter' => AssignmentRole::Starter,
+                'timekeeper' => AssignmentRole::Timekeeper,
+                default => AssignmentRole::ChiefTimekeeper,
+            }, $request->user()),
             'can' => $this->can($request) + [
                 'finish' => UnitLifecycle::allows($request->user(), $unit, 'finish'),
                 'reopen' => UnitLifecycle::allows($request->user(), $unit, 'reopen'),
@@ -94,6 +102,7 @@ class TrackController extends Controller
      */
     public function finish(Request $request, Unit $unit, UnitLifecycle $lifecycle): RedirectResponse
     {
+        $this->ensureAssigned($request, $unit);
         $this->ensureTrack($unit);
         $lifecycle->apply($unit, 'finish', $request->user(), device: $request->userAgent());
         $this->toast(__('Times confirmed. The heat is with the Track Referee.'));
@@ -128,5 +137,13 @@ class TrackController extends Controller
     {
         $unit->loadMissing('round.programmeItem.discipline');
         abort_unless(TrackSettings::isTrack($unit->round->programmeItem->discipline->type), 404);
+    }
+
+    /**
+     * Only the assigned Chief Timekeeper confirms the times (blueprint 04 §2).
+     */
+    private function ensureAssigned(Request $request, Unit $unit): void
+    {
+        app(Assignments::class)->ensure($unit, AssignmentRole::ChiefTimekeeper, $request->user(), app(DeviceRegistry::class)->current($request));
     }
 }

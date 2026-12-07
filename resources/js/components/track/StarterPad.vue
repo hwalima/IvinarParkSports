@@ -19,7 +19,14 @@ import RaceClock from './RaceClock.vue';
  * The starter's phone (blueprint 05 §7, 08 §7): START on the gun, RECALL on a
  * false start, and DNS or false-start cards per lane.
  */
-const props = defineProps<{ pad: TrackPad; readOnly: boolean }>();
+const props = defineProps<{
+    pad: TrackPad;
+    readOnly: boolean;
+    /** Someone else is the assigned starter here (blueprint 05 §11). */
+    watchOnly?: boolean;
+}>();
+
+const locked = computed(() => props.readOnly || !!props.watchOnly);
 
 /** World Athletics rule for a false start. */
 const FALSE_START_RULE = 'TR16.8';
@@ -40,7 +47,7 @@ const started = computed(() => props.pad.start.value !== null);
 const pressed = ref(false);
 
 async function fire(): Promise<void> {
-    if (props.readOnly || started.value) {
+    if (locked.value || started.value) {
         return;
     }
     // Read the clock first: every millisecond after the tap is error.
@@ -104,9 +111,11 @@ async function mark(
                     {{
                         readOnly
                             ? `${pad.snap.value.unit.status_label}: start closed`
-                            : started
-                              ? 'Race running'
-                              : 'On your marks'
+                            : watchOnly
+                              ? 'Watch only'
+                              : started
+                                ? 'Race running'
+                                : 'On your marks'
                     }}
                 </div>
                 <ClockBadge />
@@ -136,7 +145,7 @@ async function mark(
                     v-if="!started"
                     key="start"
                     type="button"
-                    :disabled="readOnly || starters === 0"
+                    :disabled="locked || starters === 0"
                     class="group relative grid aspect-square w-full max-w-xs touch-none place-items-center rounded-full bg-gold font-display text-5xl font-bold tracking-wider text-ink uppercase shadow-[0_0_80px_-10px] shadow-gold/60 transition select-none active:scale-95 disabled:opacity-40"
                     :class="pressed ? 'scale-95' : ''"
                     @pointerdown.prevent="fire"
@@ -153,7 +162,7 @@ async function mark(
                     v-else
                     key="recall"
                     type="button"
-                    :disabled="readOnly"
+                    :disabled="locked"
                     class="flex h-20 w-full max-w-xs items-center justify-center gap-3 rounded-3xl bg-bad font-display text-3xl font-bold tracking-wider text-white uppercase transition active:scale-95 disabled:opacity-40"
                     @click="confirmRecall = true"
                 >
@@ -176,7 +185,7 @@ async function mark(
                 :key="athlete.id"
                 :athlete="athlete"
                 :row="pad.performances.value.get(athlete.id)"
-                :disabled="readOnly"
+                :disabled="locked"
                 @select="chosen = athlete"
             />
         </section>

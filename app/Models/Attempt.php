@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonInterface|null $superseded_at
  * @property int|null $entered_by
  * @property string|null $client_id
+ * @property int|null $device_id
  * @property CarbonInterface|null $entered_at
  * @property CarbonInterface $created_at
  * @property-read User|null $enteredBy
@@ -47,7 +48,7 @@ class Attempt extends Model
     protected $fillable = [
         'uuid', 'start_position_id', 'round_no', 'height', 'attempt_no', 'result', 'mark_raw',
         'mark_numeric', 'wind', 'version', 'supersedes_id', 'superseded_at', 'entered_by',
-        'client_id', 'entered_at',
+        'client_id', 'device_id', 'entered_at',
     ];
 
     /**

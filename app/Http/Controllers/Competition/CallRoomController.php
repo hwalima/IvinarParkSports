@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Competition;
 
+use App\Enums\AssignmentRole;
 use App\Enums\UnitStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Unit;
 use App\Results\CallRoom;
 use App\Results\UnitLifecycle;
+use App\Services\Officials\Assignments;
+use App\Services\Officials\DeviceRegistry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -61,10 +64,11 @@ class CallRoomController extends Controller
         ]);
     }
 
-    public function show(Unit $unit, CallRoom $callRoom): Response
+    public function show(Request $request, Unit $unit, CallRoom $callRoom): Response
     {
         return Inertia::render('callroom/Unit', [
             'snapshot' => $callRoom->snapshot($unit),
+            'assignment' => app(Assignments::class)->forPad($unit, AssignmentRole::CallRoomSteward, $request->user()),
         ]);
     }
 
@@ -79,6 +83,7 @@ class CallRoomController extends Controller
 
     public function open(Request $request, Unit $unit, CallRoom $callRoom): RedirectResponse
     {
+        $this->ensureAssigned($request, $unit);
         $callRoom->open($unit, $request->user());
         $this->toast(__('Call room open. Check the athletes in.'));
 
@@ -87,6 +92,7 @@ class CallRoomController extends Controller
 
     public function close(Request $request, Unit $unit, CallRoom $callRoom): RedirectResponse
     {
+        $this->ensureAssigned($request, $unit);
         [, $marked] = $callRoom->close($unit, $request->user());
         $this->toast($marked === []
             ? __('Call room closed. Everyone is here.')
@@ -97,6 +103,7 @@ class CallRoomController extends Controller
 
     public function reopen(Request $request, Unit $unit, CallRoom $callRoom): RedirectResponse
     {
+        $this->ensureAssigned($request, $unit);
         $callRoom->reopen($unit, $request->user());
         $this->toast(__('Call room reopened. Its DNS marks are taken back.'));
 
@@ -109,6 +116,7 @@ class CallRoomController extends Controller
      */
     public function check(Request $request, Unit $unit, int $position, CallRoom $callRoom): RedirectResponse
     {
+        $this->ensureAssigned($request, $unit);
         $data = $request->validate([
             'checked_in' => ['required', 'boolean'],
             'bib_ok' => ['sometimes', 'boolean'],
@@ -118,5 +126,13 @@ class CallRoomController extends Controller
         $callRoom->check($unit, $position, $request->user(), (bool) $data['checked_in'], (bool) ($data['bib_ok'] ?? true), $data['notes'] ?? null);
 
         return back();
+    }
+
+    /**
+     * Only the assigned call room steward opens, closes or checks in (blueprint 04 §2).
+     */
+    private function ensureAssigned(Request $request, Unit $unit): void
+    {
+        app(Assignments::class)->ensure($unit, AssignmentRole::CallRoomSteward, $request->user(), app(DeviceRegistry::class)->current($request));
     }
 }

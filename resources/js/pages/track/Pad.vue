@@ -13,12 +13,15 @@ import {
 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
+import AssignmentBanner from '@/components/judge/AssignmentBanner.vue';
 import PadConfirm from '@/components/judge/PadConfirm.vue';
 import SyncBadge from '@/components/judge/SyncBadge.vue';
 import StarterPad from '@/components/track/StarterPad.vue';
 import TimekeeperPad from '@/components/track/TimekeeperPad.vue';
 import TimingDesk from '@/components/track/TimingDesk.vue';
 import { Toaster } from '@/components/ui/sonner';
+import type { PadAssignment } from '@/lib/judge/device';
+import { useDevice } from '@/lib/judge/device';
 import type { OutboxItem } from '@/lib/judge/outbox';
 import { formatTime } from '@/lib/judge/timing';
 import type { TrackSnapshot } from '@/lib/judge/track';
@@ -36,6 +39,7 @@ type Role = 'starter' | 'timekeeper' | 'desk';
 const props = defineProps<{
     role: Role;
     snapshot: TrackSnapshot;
+    assignment?: PadAssignment | null;
     can: {
         starter: boolean;
         timekeeper: boolean;
@@ -46,6 +50,7 @@ const props = defineProps<{
 }>();
 
 const pad = useTrack(props.snapshot);
+useDevice(props.role);
 
 watch(
     () => props.snapshot,
@@ -56,6 +61,18 @@ watch(
 
 const unit = computed(() => pad.snap.value.unit);
 const readOnly = computed(() => !unit.value.accepts_results);
+// One writer per heat (blueprint 05 §11): others on this role only watch.
+const watchOnly = computed(
+    () => !!props.assignment?.assigned && !props.assignment.writer,
+);
+const fixedSlot = computed(() =>
+    props.assignment?.writer && props.assignment.target_no
+        ? {
+              target: props.assignment.target_no,
+              watch: props.assignment.watch_no ?? 1,
+          }
+        : null,
+);
 const unsent = computed(() => pad.pending.value.length);
 
 const roles = computed(() =>
@@ -284,6 +301,8 @@ function describe(item: OutboxItem): string {
                 </button>
             </div>
 
+            <AssignmentBanner :assignment="assignment" />
+
             <div
                 v-if="pad.status.value === 'signed-out'"
                 class="rounded-2xl border border-bad/60 bg-bad/10 p-4 text-sm"
@@ -317,18 +336,22 @@ function describe(item: OutboxItem): string {
                     key="starter"
                     :pad="pad"
                     :read-only="readOnly"
+                    :watch-only="watchOnly"
                 />
                 <TimekeeperPad
                     v-else-if="role === 'timekeeper'"
                     key="timekeeper"
                     :pad="pad"
                     :read-only="readOnly"
+                    :watch-only="watchOnly"
+                    :watch-message="assignment?.message"
+                    :fixed="fixedSlot"
                 />
                 <TimingDesk
                     v-else
                     key="desk"
                     :pad="pad"
-                    :read-only="readOnly"
+                    :read-only="readOnly || watchOnly"
                 />
             </Transition>
 
@@ -336,6 +359,7 @@ function describe(item: OutboxItem): string {
                 v-if="
                     role === 'desk' &&
                     can.finish &&
+                    !watchOnly &&
                     ['in_progress', 'awaiting_photo_finish'].includes(
                         unit.status,
                     )

@@ -7,7 +7,7 @@ Conventions:
 - Every table has `id` (BIGINT) and timestamps.
 - Statuses, kinds and types are strings backed by an enum in `app/Enums/`.
 - **Units of measure:** distances and heights in **millimetres** (integer), times in **milliseconds** (integer), wind in m/s (`decimal(3,1)`). Convert only for display (`App\Support\Marks`).
-- Anything a pad can create offline has `uuid` (unique) and `client_id` (which device sent it; becomes `device_id` once `devices` exists).
+- Anything a pad can create offline has `uuid` (unique), `client_id` (the id the pad sent) and `device_id` (the registered device, when the pad sent a valid device uuid).
 - **Append-only tables** (`attempts`, `hand_times`, `performances`, `start_signals`): never updated or deleted, except setting `superseded_at` / `recalled_at`. Corrections insert `version + 1` with `supersedes_id`. "Current" rows are `whereNull('superseded_at')`.
 - **Never use a nullable column in a unique key**: MySQL allows any number of NULLs, so the key stops nothing. Use a non-null default (as `attempts.height` defaults to 0).
 - Never edit an old migration; add a new one.
@@ -112,14 +112,23 @@ Note on the version keys: two devices writing the same slot at the same version 
 
 ### Devices, assignments, integrity (Phase 1)
 
+**Built (Dec 2026):** `devices` and `event_assignments`.
+
 ```
-devices            uuid UNIQUE, user_id, type (judge|timekeeper|starter|gate|display|announcer|camera),
-                   name, token_hash, last_seen_at, revoked_at
-event_assignments  event_id (always set), assignable_type, assignable_id   -- unit, programme_item,
-                                                                           -- fixture, or null = whole event
-                   user_id, device_id, role (lead_judge|recorder|starter|timekeeper|...),
-                   target_no (lane or place for timekeepers), is_writer
-                   INDEX (assignable_type, assignable_id, role)
+devices            uuid UNIQUE (the pad's own id, as sent in client_id), user_id (last signed in),
+                   type (judge|starter|timekeeper|desk|call_room|gate|display|announcer|camera),
+                   name, user_agent, ip, last_seen_at, revoked_at, revoked_by, revoked_reason
+event_assignments  event_id (always set), programme_item_id NULL, unit_id NULL
+                     -- both null = whole meet; item only = every unit of it; unit = that unit
+                   user_id, device_id NULL (pin to one device), role (AssignmentRole:
+                   recorder|starter|timekeeper|chief_timekeeper|call_room_steward),
+                   target_no + watch_no (timekeepers), is_writer, assigned_by
+                   INDEX (event_id, role), (unit_id, role), (programme_item_id, role)
+```
+
+Explicit `programme_item_id` / `unit_id` columns replace the polymorphic pair: they cascade on delete and are portable SQL. A fixture column comes with football. There is no `token_hash`: the device id is bound to the session at registration, so revoking it ends that session (and the official's remember-me token) and every later request from it is refused, even if the phone's storage is cleared.
+
+```
 officials          user_id, organisation_id (their school, for conflict-of-interest), qualifications JSON
 protests           unit_id, entry_id, filed_by, filed_at, reason, status (open|upheld|rejected|appealed),
                    decision, decided_by, decided_at, appeal_decision, appeal_decided_by
@@ -128,7 +137,7 @@ unit_transitions   unit_id, from_status, to_status, action, user_id, device_id, 
 
 `unit_transitions` gives a queryable history of the state machine. The activity log keeps recording it too; this table exists so result sheets and the integrity report can show the trail without parsing log JSON.
 
-Once `devices` exists, add `device_id` alongside `client_id` on the result tables (new migration, nullable, backfilled where possible).
+`device_id` now sits alongside `client_id` on `attempts`, `start_signals`, `hand_times` and `performances` (nullable; older rows have none).
 
 ### Scoring and records (Phase 1)
 

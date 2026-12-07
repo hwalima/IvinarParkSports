@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Competition;
 
 use App\Enums\EntryStatus;
 use App\Enums\EventStatus;
+use App\Enums\Permission;
 use App\Http\Controllers\Controller;
 use App\Models\Entry;
 use App\Models\Event;
@@ -53,6 +54,7 @@ class MeetController extends Controller
                 'programme' => $user->can('events.manage'),
                 'startLists' => $user->canAny(['events.manage', 'entries.manage', 'competition.manage']),
                 'entries' => $user->canAny(['entries.manage', 'entries.manage-own-school']),
+                'officials' => $user->can(Permission::AssignmentsManage->value),
             ],
         ]);
     }

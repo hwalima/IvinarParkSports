@@ -22,7 +22,17 @@ import RaceClock from './RaceClock.vue';
  * place) and a watch number once, then one big STOP per race. The stop is a
  * moment on ARENA's clock, so it works out the same time on every phone.
  */
-const props = defineProps<{ pad: TrackPad; readOnly: boolean }>();
+const props = defineProps<{
+    pad: TrackPad;
+    readOnly: boolean;
+    /** Someone else is the assigned timekeeper here (blueprint 05 §11). */
+    watchOnly?: boolean;
+    watchMessage?: string | null;
+    /** The lane or place and watch the referee assigned to this official. */
+    fixed?: { target: number; watch: number } | null;
+}>();
+
+const locked = computed(() => props.readOnly || !!props.watchOnly);
 
 const unitId = props.pad.snap.value.unit.id;
 const mode = computed(() => props.pad.settings.value.mode);
@@ -39,6 +49,10 @@ const assignment = useStorage<{ target: number; watch: number } | null>(
         },
     },
 );
+// An assigned slot wins over whatever this phone picked before.
+if (props.fixed) {
+    assignment.value = { ...props.fixed };
+}
 const choosing = ref(assignment.value === null);
 const draft = ref({
     target: assignment.value?.target ?? 0,
@@ -93,7 +107,7 @@ const ms = computed(() =>
 const flash = ref(false);
 
 async function stop(): Promise<void> {
-    if (props.readOnly || current.value) {
+    if (locked.value || current.value) {
         return;
     }
     const at = clock.now();
@@ -144,6 +158,12 @@ async function saveTyped(): Promise<void> {
  */
 const closedReason = computed(() => {
     const unit = props.pad.snap.value.unit;
+    if (!props.readOnly && props.watchOnly) {
+        return (
+            props.watchMessage ??
+            'Another timekeeper is assigned here. Ask the referee to assign you.'
+        );
+    }
     if (unit.status === 'provisional') {
         return 'The Desk has confirmed the times, so the heat is with the Track Referee. Only the referee can reopen it for timekeepers.';
     }
@@ -270,6 +290,7 @@ function nextPlace(): void {
                 </div>
             </div>
             <button
+                v-if="!fixed"
                 type="button"
                 class="grid size-12 shrink-0 place-items-center rounded-full border border-white/15 transition hover:bg-white/10"
                 aria-label="Change lane or watch"
@@ -277,6 +298,13 @@ function nextPlace(): void {
             >
                 <Settings2 class="size-5" />
             </button>
+            <div
+                v-else
+                class="grid size-12 shrink-0 place-items-center rounded-full border border-emerald-400/30 text-emerald-300"
+                title="Assigned by the referee"
+            >
+                <Lock class="size-5" />
+            </div>
         </div>
 
         <div class="flex items-center justify-between gap-3 px-1">
@@ -316,7 +344,7 @@ function nextPlace(): void {
             leave-to-class="opacity-0"
         >
             <div
-                v-if="readOnly && !current"
+                v-if="locked && !current"
                 key="closed"
                 class="flex min-h-[42dvh] flex-col items-center justify-center gap-4 rounded-[2rem] border border-info/40 bg-info/10 p-6 text-center"
             >
@@ -328,7 +356,7 @@ function nextPlace(): void {
                 <div
                     class="font-display text-4xl font-bold tracking-wide uppercase"
                 >
-                    Timing closed
+                    {{ readOnly ? 'Timing closed' : 'Watch only' }}
                 </div>
                 <p class="max-w-sm text-sm text-white/70">
                     {{ closedReason }}
@@ -338,7 +366,7 @@ function nextPlace(): void {
                 v-else-if="!current"
                 key="stop"
                 type="button"
-                :disabled="readOnly || !target"
+                :disabled="locked || !target"
                 class="relative flex min-h-[42dvh] w-full touch-none flex-col items-center justify-center gap-3 overflow-hidden rounded-[2rem] bg-white text-ink shadow-[0_0_80px_-20px] shadow-white/40 transition select-none active:scale-[0.98] disabled:opacity-40"
                 :class="flash ? 'bg-gold' : ''"
                 @pointerdown.prevent="stop"
@@ -402,7 +430,7 @@ function nextPlace(): void {
         <div class="grid grid-cols-2 gap-3">
             <button
                 type="button"
-                :disabled="readOnly || !current"
+                :disabled="locked || !current"
                 class="flex h-14 items-center justify-center gap-2 rounded-2xl border border-white/15 font-semibold transition hover:bg-white/10 active:scale-95 disabled:opacity-30"
                 @click="confirmClear = true"
             >
@@ -410,7 +438,7 @@ function nextPlace(): void {
             </button>
             <button
                 type="button"
-                :disabled="readOnly || !target"
+                :disabled="locked || !target"
                 class="flex h-14 items-center justify-center gap-2 rounded-2xl border border-white/15 font-semibold transition hover:bg-white/10 active:scale-95 disabled:opacity-30"
                 @click="openTyping"
             >
