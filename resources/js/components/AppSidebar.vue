@@ -100,6 +100,7 @@ const allGroups: NavGroup[] = [
                     'entries.manage-own-school',
                     'competition.manage',
                     'assignments.manage',
+                    'accreditation.manage',
                 ],
             },
             {

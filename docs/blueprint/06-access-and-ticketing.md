@@ -20,6 +20,8 @@ One credential system for every kind of event. An athlete's accreditation, a fan
 
 The matrix is configuration per event, not code.
 
+**As built (7 Dec 2026):** `/events/{id}/accreditation` (Meet Director, Venue Manager; linked from each meet card). The matrix lives in `access_zones`, made from the table above the first time the page opens, and is edited there (rename, add up to Z9, remove, tick categories). Tags are issued one by one (athlete, staff account or guest) or in bulk: every entered athlete including relay runners, and every active staff account, mapped by role (referees, judges, starters, timekeepers, stewards, jury → Technical Official; team managers → Team Official, only for schools with entries; Meet Director, venue, media and gate staff → Staff; sponsors → VIP). One live tag per person per event: a lost tag is revoked and a new one issued, and a revoked tag can only be made live again if no replacement exists. A printed tag cannot be deleted, only revoked.
+
 ## 2. Tags
 
 - Printed PVC or paper cards on lanyards: photo, name, category colour, zones, QR code.
@@ -37,6 +39,8 @@ The matrix is configuration per event, not code.
 - Key rotation: the key id goes in the payload version (`v1`); gates accept the current and previous public key.
 - Never put names, ID numbers or photos in the QR. The gate looks those up from its local cache by credential uuid.
 - NFC wristbands COULD come later; `credentials` already allows any credential type.
+
+**As built (7 Dec 2026):** `App\Services\Access\CredentialSigner`. The signature covers `"<key id>.<base64url(json)>"`, so the key id cannot be swapped. The key is a 32-byte seed in `ARENA_CREDENTIAL_KEY` (id in `ARENA_CREDENTIAL_KEY_ID`), made by `php artisan arena:credential-key`; `--rotate` keeps the old public key as `ARENA_CREDENTIAL_PREVIOUS_*`, `--show` prints the public key for the gates. With no key set, a seed derived from `APP_KEY` signs under key id `v0` and the page warns; setting a key later keeps `v0` as the previous key. The venue server and the online copy need the same key. The print sheet (`/events/{id}/accreditation/print`) lays out four A6 tags to an A4 page with the colour band, photo (athletes), name, school, role, zone numbers, dates and the QR (drawn in the browser with `qrcode`); after printing, "They printed well" marks them printed.
 
 ## 3. Gate app — MUST
 

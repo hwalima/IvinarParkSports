@@ -3,8 +3,8 @@
 Update this file at the end of every working session: move finished items to **Done**, keep **Next** to about five items, and log anything left open.
 
 **Phase:** 1 — District meet (MUST). **Plan week:** 2 of 10 (week of 7 Dec 2026), with roadmap weeks 1–6 built. See `ops/roadmap.md`.
-**Last checked against code:** commit `8aed694` plus devices and assignments (7 Dec 2026).
-**Online copy:** runs `8aed694` (call room, plus the track pads say "Timing closed" / "Race over" once a heat is closed), deployed 7 Dec 2026. The server has no `~/.my.cnf` yet, so the pre-deploy database backup could not run.
+**Last checked against code:** commit `b31b948` plus accreditation and signed QR tags (7 Dec 2026).
+**Online copy:** runs `b31b948` (devices and officials assignments, on top of the call room and the closed-heat pad fixes), deployed 7 Dec 2026. The server has no `~/.my.cnf` yet, so the pre-deploy database backup could not run.
 
 ## Done
 
@@ -25,11 +25,12 @@ Update this file at the end of every working session: move finished items to **D
 - **Public portal** (`/live`): meets, programme with filters, heat and flight pages with start lists, live marks, race clock and status badges. No sign-in.
 - **Devices** (`/devices`, Meet Director): pads register themselves; rename, revoke with a reason (signs it out, ends remember-me, refuses its outbox), allow again, remove if it wrote nothing. Result rows carry `device_id`.
 - **Officials / event assignments** (`/events/{id}/officials`, Meet Director, Technical Delegate, referees; linked from each meet card): one writer per heat or flight for recorder, starter, timekeeper (lane/place + watch), Chief Timekeeper and call-room steward; scope whole meet, item or unit; optional device pin; watch-only officials. Enforced on sync, finish and the call room; pads show **Watch only**.
+- **Accreditation and signed QR tags** (`/events/{id}/accreditation`, Meet Director and Venue Manager; linked from each meet card): editable zone matrix (`access_zones`, Z1–Z7 by default), tags issued one by one (athlete, staff account, guest) or in bulk (entered athletes incl. relay runners; staff by role), edit, revoke with a reason, make live again, delete if never printed. Print sheet: four A6 tags per A4 page with category colour band, photo, zones and an Ed25519-signed QR holding no names (`CredentialSigner`, key from `php artisan arena:credential-key`). Packages added: `paragonie/sodium_compat` (the dev PC's PHP has no sodium extension) and `qrcode`.
 - Online copy deployed at `sports.ivinarpark.academy` (first setup 5 Dec 2026).
 
 ## Next
 
-1. Accreditation and signed QR tags, then the gate app (week 7).
+1. Gate app (week 7): offline scan with the public key, deny-list, anti-passback, `access_scans`; then headcount and staff attendance.
 2. Protests table, so a protest stores who, when, why and the decision.
 3. A venue-server build with a real Reverb key, tested on the meet-day machine.
 4. Announcer "first call to the call room" from the schedule (`07-displays-and-sponsors.md` §3, week 8).
@@ -37,7 +38,8 @@ Update this file at the end of every working session: move finished items to **D
 ## Known gaps against the blueprint
 
 - Assignments: no "query flag" from a watching device to the lead (`04-realtime-and-sync.md` §2), and no presence list of which devices are online beyond "last seen". Changes queued on a device before it was revoked stay refused on it; the referee re-enters them if needed.
-- The call room has no gate link yet: check-in does not record a Z1/Z2 scan (`06-access-and-ticketing.md`), and the official list of who may enter Z1 comes later with accreditation.
+- The call room has no gate link yet: check-in does not record a Z1/Z2 scan (`06-access-and-ticketing.md`).
+- Accreditation: no signing key is set on either server yet (tags sign with the `APP_KEY` fallback, key id `v0`); set `ARENA_CREDENTIAL_KEY` on both before printing for the meet. Tags are not yet issued for spectators in bulk (that is ticketing), and there is no Excel import for media or guest lists.
 - Conflict-of-interest flags (official linked to a school) not built.
 - No protests table yet; the lifecycle has the `protest` and `resolve` actions but stores no protest record.
 - Team points, medals, records and qualifier export not built, so the medal/points display layout does not exist yet.

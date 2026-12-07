@@ -17,6 +17,7 @@ void createInertiaApp({
             case name === 'track/Pad':
             case name === 'callroom/Unit':
             case name === 'screen/Show':
+            case name === 'accreditation/Print':
                 return null;
             case name.startsWith('live/'):
                 return PublicLayout;
