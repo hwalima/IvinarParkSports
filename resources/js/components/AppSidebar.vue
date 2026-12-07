@@ -9,6 +9,8 @@ import {
     Ruler,
     CalendarRange,
     FileCheck2,
+    MonitorPlay,
+    Radio,
     Timer,
     UserRound,
     Users,
@@ -30,7 +32,9 @@ import { dashboard } from '@/routes';
 import { index as usersIndex } from '@/routes/admin/users';
 import { index as athletesIndex } from '@/routes/registry/athletes';
 import { index as organisationsIndex } from '@/routes/registry/organisations';
+import { index as displaysIndex } from '@/routes/displays';
 import { index as eventsIndex } from '@/routes/events';
+import { index as liveIndex } from '@/routes/live';
 import { index as judgeIndex } from '@/routes/judge';
 import { index as meetsIndex } from '@/routes/meets';
 import { index as resultsIndex } from '@/routes/results';
@@ -115,6 +119,22 @@ const allGroups: NavGroup[] = [
                     'results.publish',
                     'protests.rule',
                 ],
+            },
+        ],
+    },
+    {
+        label: 'Live & broadcast',
+        items: [
+            {
+                title: 'Broadcast console',
+                href: displaysIndex(),
+                icon: MonitorPlay,
+                permission: 'displays.control',
+            },
+            {
+                title: 'Public live results',
+                href: liveIndex(),
+                icon: Radio,
             },
         ],
     },

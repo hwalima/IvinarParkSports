@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Competition;
 
 use App\Enums\EntryStatus;
 use App\Enums\OrganisationType;
+use App\Events\UnitUpdated;
 use App\Http\Controllers\Controller;
 use App\Models\Athlete;
 use App\Models\Entry;
@@ -218,6 +219,7 @@ class ProgrammeItemController extends Controller
         $round->settings = ['field' => FieldSettings::rules($programmeItem->discipline->code, [...$current, ...$data])] + (array) $round->settings;
         $round->save();
         $round->units()->increment('seq');
+        $round->units()->get()->each(fn (Unit $unit) => UnitUpdated::announce($unit));
 
         $this->toast(__('Field rules saved.'));
 
@@ -250,6 +252,7 @@ class ProgrammeItemController extends Controller
         $round->settings = ['track' => TrackSettings::rules($data)] + (array) $round->settings;
         $round->save();
         $round->units()->increment('seq');
+        $round->units()->get()->each(fn (Unit $unit) => UnitUpdated::announce($unit));
 
         $this->toast(__('Timing rules saved.'));
 

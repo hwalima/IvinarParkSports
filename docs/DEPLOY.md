@@ -34,6 +34,21 @@ The deploy puts the site in maintenance mode for a few seconds, swaps the files,
 
 `build-production.sh` refuses to run with uncommitted changes, so only committed code is deployed.
 
+## Live updates on this host
+
+Scoreboards, the Broadcast console and the public `/live` pages update
+instantly through Reverb (websockets) on the **meet-day venue server**. Shared
+hosting cannot keep a websocket server running, so the online copy **polls**
+instead: screens every 2–5 s, the public pages every 3–15 s. Each poll sends a
+short "unchanged" answer when nothing moved, so this is cheap.
+
+- In `~/arena/.env` leave Reverb off: `BROADCAST_CONNECTION=log` and no
+  `REVERB_APP_KEY`. Pages only open a socket when a key is set.
+- `build-production.sh` blanks `VITE_REVERB_*` while building, so a local
+  Reverb in the dev PC's `.env` never ends up in the online build.
+- The console shows **Instant updates (Reverb)** when sockets are on and
+  **Screens refresh every few seconds** when they are off.
+
 ## Server facts
 
 |          |                                                                                                                                                                                                          |

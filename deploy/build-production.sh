@@ -65,7 +65,10 @@ rm -rf "$WORK/app/tests" "$WORK/app/.github" "$WORK/app/.githooks"
 # --- 2. Front end ---
 say "Building the front end"
 npm ci --no-audit --no-fund --loglevel=error
-npm run build
+# The shared host has no Reverb, so its pages poll. Blank the socket
+# settings so this PC's .env (a local Reverb) is not baked into the build;
+# values already in the environment win over .env in Vite.
+VITE_REVERB_APP_KEY= VITE_REVERB_HOST= VITE_REVERB_PORT= VITE_REVERB_SCHEME= npm run build
 cp -r public/build "$WORK/app/public/build"
 
 # --- 3. Composer packages for production ---

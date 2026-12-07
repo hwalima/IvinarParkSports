@@ -22,15 +22,15 @@ school codes start with `DEMO-`, and the emails end in `@demo.arena.test`.
 
 ## The demo sign-ins
 
-| Sign in as | Role | What they see |
-|---|---|---|
-| `director@demo.arena.test` | Meet Director | Everything, and the Publish button |
-| `starter@demo.arena.test` | Starter | Track pads: START and RECALL |
-| `timekeeper1@demo.arena.test` (also 2 and 3) | Timekeeper | Track pads: a watch per lane |
-| `referee@demo.arena.test` | Track Referee | The timing desk and the results desk for track |
-| `judge@demo.arena.test` | Field Judge | The field judge pad |
-| `field-referee@demo.arena.test` | Field Referee | The field pad and the results desk for field |
-| `jury@demo.arena.test` | Jury of Appeal | Protests on the results desk |
+| Sign in as                                   | Role           | What they see                                  |
+| -------------------------------------------- | -------------- | ---------------------------------------------- |
+| `director@demo.arena.test`                   | Meet Director  | Everything, and the Publish button             |
+| `starter@demo.arena.test`                    | Starter        | Track pads: START and RECALL                   |
+| `timekeeper1@demo.arena.test` (also 2 and 3) | Timekeeper     | Track pads: a watch per lane                   |
+| `referee@demo.arena.test`                    | Track Referee  | The timing desk and the results desk for track |
+| `judge@demo.arena.test`                      | Field Judge    | The field judge pad                            |
+| `field-referee@demo.arena.test`              | Field Referee  | The field pad and the results desk for field   |
+| `jury@demo.arena.test`                       | Jury of Appeal | Protests on the results desk                   |
 
 Use a different browser, or a private window, for each person signed in at
 the same time on one computer. Phones on the same Wi-Fi can open the PC's
@@ -38,18 +38,18 @@ address directly.
 
 ## What the demo builds
 
-| Programme item | Stage it is left at | What to try |
-|---|---|---|
-| Girls U17 100 metres | Scheduled | Run a full race with the starter and timekeepers |
-| Boys U17 100 metres | In progress | Lanes 6–8 still need times; the desk confirms |
-| Girls U17 200 metres | Provisional | The Track Referee signs it |
-| Boys U17 200 metres | Official (window open) | Protest it, or close the window early |
-| Girls U17 400 metres | Under protest | The jury decides it |
-| Boys U17 400 metres | Final | The director publishes it |
-| Girls U17 800 metres | Published | The finished result and its full record |
-| Girls U17 Long jump | Scheduled | Record attempts on the field judge pad |
-| Boys U17 Shot put | In progress | Two rounds done; finish round 3 |
-| Girls U17 Shot put | Provisional | The Field Referee signs it |
+| Programme item       | Stage it is left at    | What to try                                      |
+| -------------------- | ---------------------- | ------------------------------------------------ |
+| Girls U17 100 metres | Scheduled              | Run a full race with the starter and timekeepers |
+| Boys U17 100 metres  | In progress            | Lanes 6–8 still need times; the desk confirms    |
+| Girls U17 200 metres | Provisional            | The Track Referee signs it                       |
+| Boys U17 200 metres  | Official (window open) | Protest it, or close the window early            |
+| Girls U17 400 metres | Under protest          | The jury decides it                              |
+| Boys U17 400 metres  | Final                  | The director publishes it                        |
+| Girls U17 800 metres | Published              | The finished result and its full record          |
+| Girls U17 Long jump  | Scheduled              | Record attempts on the field judge pad           |
+| Boys U17 Shot put    | In progress            | Two rounds done; finish round 3                  |
+| Girls U17 Shot put   | Provisional            | The Field Referee signs it                       |
 
 A few details are built in on purpose so you can see the rules at work:
 
@@ -72,30 +72,30 @@ A few details are built in on purpose so you can see the rules at work:
 3. **Phone A:** press **START**. The race clock starts on every phone. To
    show a false start, press **RECALL**, then **START** again.
 4. **Phones B and C:** press **STOP** as "the runner" crosses. Each watch
-   is rounded *up* to the next tenth.
+   is rounded _up_ to the next tenth.
 5. **The PC:** sign in as the referee and open the heat's **Desk**. You see
    every lane's watches and the time that counts. Fill in any missing
    lanes, add the wind, and press **Confirm times**. The heat becomes
-   *Provisional*.
+   _Provisional_.
 
 ### 2. Sign it off (results desk)
 
-1. Still as the referee, open **Results desk**. The heat is under *Needs
-   sign-off*. Open it and press **Sign**. It turns *Official*, and a
+1. Still as the referee, open **Results desk**. The heat is under _Needs
+   sign-off_. Open it and press **Sign**. It turns _Official_, and a
    30-minute protest window starts counting down.
 2. Show the **Boys 200 m**, which is already Official: anyone can lodge a
    protest there with a note, or the referee can close the window early.
-   When the window runs out, the result becomes *Final* by itself.
+   When the window runs out, the result becomes _Final_ by itself.
 
 ### 3. A protest (Girls 400 m)
 
-1. Sign in as the jury and open the **Girls 400 m**. It is *Under
-   protest*, with the note that was lodged.
-2. Press **Decide protest**, write the ruling and confirm. It turns *Final*.
+1. Sign in as the jury and open the **Girls 400 m**. It is _Under
+   protest_, with the note that was lodged.
+2. Press **Decide protest**, write the ruling and confirm. It turns _Final_.
 
 ### 4. Publish (Boys 400 m)
 
-1. Sign in as the director and open the **Boys 400 m** (*Final*).
+1. Sign in as the director and open the **Boys 400 m** (_Final_).
 2. Press **Publish**. Then open the **Girls 800 m** to show a published
    result, with its full record of who did what and when.
 
@@ -109,6 +109,21 @@ A few details are built in on purpose so you can see the rules at work:
    **Finish flight**.
 3. Sign in as the field referee and sign the **Girls Shot put** on the
    results desk.
+
+### 6. Scoreboards and the public page
+
+1. Sign in as the director and open **Broadcast console**. Press **Add a
+   screen**, give it a name and a size, then open its link (the arrow
+   button) in a second window. That window is the LED board.
+2. Tap the layout buttons on the screen's card: **Follow the action** shows
+   whichever heat is running, then the latest result, then what is next.
+   **Latest results**, **Coming up**, **Announcement** and **Logo and
+   clock** do what they say. The board changes within a second or two.
+3. Open **Public live results** (`/live`) on a phone. That is what parents
+   see: every heat's start list and results, updating as the judges enter
+   them.
+4. For instant updates (no polling), run `php artisan reverb:start` in a
+   second terminal. The console then reads **Instant updates (Reverb)**.
 
 When you are done, run `php artisan arena:demo` to put every heat back
 where it started.
