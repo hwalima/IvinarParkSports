@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useStorage } from '@vueuse/core';
-import { ChevronRight, Keyboard, Settings2, Trash2 } from '@lucide/vue';
+import { ChevronRight, Keyboard, Lock, Settings2, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { toast } from 'vue-sonner';
 import PadConfirm from '@/components/judge/PadConfirm.vue';
@@ -138,6 +138,19 @@ async function saveTyped(): Promise<void> {
     typing.value = false;
 }
 
+/**
+ * Why STOP is locked, said on the pad itself: a greyed-out button with a
+ * running clock looked like a fault (blueprint 05 §7, §10).
+ */
+const closedReason = computed(() => {
+    const unit = props.pad.snap.value.unit;
+    if (unit.status === 'provisional') {
+        return 'The Desk has confirmed the times, so the heat is with the Track Referee. Only the referee can reopen it for timekeepers.';
+    }
+
+    return `This heat is ${unit.status_label.toLowerCase()}, so times can no longer change here.`;
+});
+
 function nextPlace(): void {
     if (assignment.value && target.value < targets.value.length) {
         assignment.value = { ...assignment.value, target: target.value + 1 };
@@ -267,7 +280,14 @@ function nextPlace(): void {
         </div>
 
         <div class="flex items-center justify-between gap-3 px-1">
-            <div class="flex items-center gap-2 text-sm">
+            <div
+                v-if="readOnly"
+                class="flex items-center gap-2 text-sm text-white/70"
+            >
+                <Lock class="size-4 text-blue-300" />
+                {{ pad.snap.value.unit.status_label }}: timing closed
+            </div>
+            <div v-else class="flex items-center gap-2 text-sm">
                 <span
                     class="relative flex size-2.5"
                     :class="pad.start.value ? '' : 'opacity-60'"
@@ -295,8 +315,27 @@ function nextPlace(): void {
             leave-active-class="transition duration-150"
             leave-to-class="opacity-0"
         >
+            <div
+                v-if="readOnly && !current"
+                key="closed"
+                class="flex min-h-[42dvh] flex-col items-center justify-center gap-4 rounded-[2rem] border border-info/40 bg-info/10 p-6 text-center"
+            >
+                <div
+                    class="grid size-16 place-items-center rounded-full bg-info/20"
+                >
+                    <Lock class="size-8 text-blue-300" />
+                </div>
+                <div
+                    class="font-display text-4xl font-bold tracking-wide uppercase"
+                >
+                    Timing closed
+                </div>
+                <p class="max-w-sm text-sm text-white/70">
+                    {{ closedReason }}
+                </p>
+            </div>
             <button
-                v-if="!current"
+                v-else-if="!current"
                 key="stop"
                 type="button"
                 :disabled="readOnly || !target"
