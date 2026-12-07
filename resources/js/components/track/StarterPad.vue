@@ -101,12 +101,21 @@ async function mark(
         >
             <div class="flex w-full items-center justify-between gap-3">
                 <div class="text-xs tracking-[0.2em] text-white/50 uppercase">
-                    {{ started ? 'Race running' : 'On your marks' }}
+                    {{
+                        readOnly
+                            ? `${pad.snap.value.unit.status_label}: start closed`
+                            : started
+                              ? 'Race running'
+                              : 'On your marks'
+                    }}
                 </div>
                 <ClockBadge />
             </div>
 
-            <RaceClock :start="pad.start.value?.at ?? null" />
+            <RaceClock
+                :start="pad.start.value?.at ?? null"
+                :stopped="readOnly"
+            />
 
             <div class="text-sm text-white/60">
                 {{ starters }} of {{ lineUp.length }} starting
