@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit76aa84c8a264ff575ba343ec8e7b4631
+class ComposerStaticInit657389e2b6ef2111f494ee81f01766f2
 {
     public static $files = array (
         '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
@@ -43,6 +43,7 @@ class ComposerStaticInit76aa84c8a264ff575ba343ec8e7b4631
         '58571171fd5812e6e447dce228f52f4d' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Support/helpers.php',
         '801c31d8ed748cfa537fa45402288c95' => __DIR__ . '/..' . '/psy/psysh/src/functions.php',
         '98caa11a197f6516a8e48aa4abb5ccc6' => __DIR__ . '/..' . '/inertiajs/inertia-laravel/helpers.php',
+        '3109cb1a231dcd04bee1f9f620d46975' => __DIR__ . '/..' . '/paragonie/sodium_compat/autoload.php',
         '72b1e3f4a2af9b30b3f137b3ec2057fc' => __DIR__ . '/..' . '/spatie/laravel-activitylog/src/helpers.php',
         '377b22b161c09ed6e5152de788ca020a' => __DIR__ . '/..' . '/spatie/laravel-permission/src/helpers.php',
     );
@@ -139,6 +140,7 @@ class ComposerStaticInit76aa84c8a264ff575ba343ec8e7b4631
             'PragmaRX\\Google2FA\\' => 19,
             'PhpParser\\' => 10,
             'PhpOption\\' => 10,
+            'ParagonIE\\Sodium\\' => 17,
             'ParagonIE\\ConstantTime\\' => 23,
             'PHPStan\\PhpDocParser\\' => 21,
         ),
@@ -518,6 +520,10 @@ class ComposerStaticInit76aa84c8a264ff575ba343ec8e7b4631
         array (
             0 => __DIR__ . '/..' . '/phpoption/phpoption/src/PhpOption',
         ),
+        'ParagonIE\\Sodium\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced',
+        ),
         'ParagonIE\\ConstantTime\\' =>
         array (
             0 => __DIR__ . '/..' . '/paragonie/constant_time_encoding/src',
@@ -738,10 +744,13 @@ class ComposerStaticInit76aa84c8a264ff575ba343ec8e7b4631
         'App\\Actions\\Fortify\\ResetUserPassword' => __DIR__ . '/../..' . '/app/Actions/Fortify/ResetUserPassword.php',
         'App\\Concerns\\PasswordValidationRules' => __DIR__ . '/../..' . '/app/Concerns/PasswordValidationRules.php',
         'App\\Concerns\\ProfileValidationRules' => __DIR__ . '/../..' . '/app/Concerns/ProfileValidationRules.php',
+        'App\\Console\\Commands\\CredentialKeyCommand' => __DIR__ . '/../..' . '/app/Console/Commands/CredentialKeyCommand.php',
         'App\\Console\\Commands\\DemoCommand' => __DIR__ . '/../..' . '/app/Console/Commands/DemoCommand.php',
         'App\\Demo\\DemoMeet' => __DIR__ . '/../..' . '/app/Demo/DemoMeet.php',
+        'App\\Enums\\AccreditationCategory' => __DIR__ . '/../..' . '/app/Enums/AccreditationCategory.php',
         'App\\Enums\\AssignmentRole' => __DIR__ . '/../..' . '/app/Enums/AssignmentRole.php',
         'App\\Enums\\BookingStatus' => __DIR__ . '/../..' . '/app/Enums/BookingStatus.php',
+        'App\\Enums\\CredentialHolder' => __DIR__ . '/../..' . '/app/Enums/CredentialHolder.php',
         'App\\Enums\\DeviceType' => __DIR__ . '/../..' . '/app/Enums/DeviceType.php',
         'App\\Enums\\DisciplineType' => __DIR__ . '/../..' . '/app/Enums/DisciplineType.php',
         'App\\Enums\\DisplayLayout' => __DIR__ . '/../..' . '/app/Enums/DisplayLayout.php',
@@ -759,6 +768,7 @@ class ComposerStaticInit76aa84c8a264ff575ba343ec8e7b4631
         'App\\Enums\\UnitStatus' => __DIR__ . '/../..' . '/app/Enums/UnitStatus.php',
         'App\\Events\\DisplayUpdated' => __DIR__ . '/../..' . '/app/Events/DisplayUpdated.php',
         'App\\Events\\UnitUpdated' => __DIR__ . '/../..' . '/app/Events/UnitUpdated.php',
+        'App\\Http\\Controllers\\Access\\AccreditationController' => __DIR__ . '/../..' . '/app/Http/Controllers/Access/AccreditationController.php',
         'App\\Http\\Controllers\\Admin\\UserController' => __DIR__ . '/../..' . '/app/Http/Controllers/Admin/UserController.php',
         'App\\Http\\Controllers\\ClockController' => __DIR__ . '/../..' . '/app/Http/Controllers/ClockController.php',
         'App\\Http\\Controllers\\Competition\\BibController' => __DIR__ . '/../..' . '/app/Http/Controllers/Competition/BibController.php',
@@ -805,10 +815,12 @@ class ComposerStaticInit76aa84c8a264ff575ba343ec8e7b4631
         'App\\Http\\Requests\\Settings\\TwoFactorAuthenticationRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Settings/TwoFactorAuthenticationRequest.php',
         'App\\Live\\LiveFeed' => __DIR__ . '/../..' . '/app/Live/LiveFeed.php',
         'App\\Live\\PublicUnit' => __DIR__ . '/../..' . '/app/Live/PublicUnit.php',
+        'App\\Models\\AccessZone' => __DIR__ . '/../..' . '/app/Models/AccessZone.php',
         'App\\Models\\AgeGroup' => __DIR__ . '/../..' . '/app/Models/AgeGroup.php',
         'App\\Models\\Athlete' => __DIR__ . '/../..' . '/app/Models/Athlete.php',
         'App\\Models\\Attempt' => __DIR__ . '/../..' . '/app/Models/Attempt.php',
         'App\\Models\\CallRoomCheck' => __DIR__ . '/../..' . '/app/Models/CallRoomCheck.php',
+        'App\\Models\\Credential' => __DIR__ . '/../..' . '/app/Models/Credential.php',
         'App\\Models\\Device' => __DIR__ . '/../..' . '/app/Models/Device.php',
         'App\\Models\\Discipline' => __DIR__ . '/../..' . '/app/Models/Discipline.php',
         'App\\Models\\Display' => __DIR__ . '/../..' . '/app/Models/Display.php',
@@ -843,6 +855,8 @@ class ComposerStaticInit76aa84c8a264ff575ba343ec8e7b4631
         'App\\Results\\UnitLifecycle' => __DIR__ . '/../..' . '/app/Results/UnitLifecycle.php',
         'App\\Results\\VerticalOrder' => __DIR__ . '/../..' . '/app/Results/VerticalOrder.php',
         'App\\Results\\VerticalRanking' => __DIR__ . '/../..' . '/app/Results/VerticalRanking.php',
+        'App\\Services\\Access\\Accreditation' => __DIR__ . '/../..' . '/app/Services/Access/Accreditation.php',
+        'App\\Services\\Access\\CredentialSigner' => __DIR__ . '/../..' . '/app/Services/Access/CredentialSigner.php',
         'App\\Services\\Competition\\HeatBuilder' => __DIR__ . '/../..' . '/app/Services/Competition/HeatBuilder.php',
         'App\\Services\\Concerns\\ReadsSpreadsheets' => __DIR__ . '/../..' . '/app/Services/Concerns/ReadsSpreadsheets.php',
         'App\\Services\\Entries\\BibAllocator' => __DIR__ . '/../..' . '/app/Services/Entries/BibAllocator.php',
@@ -4822,6 +4836,32 @@ class ComposerStaticInit76aa84c8a264ff575ba343ec8e7b4631
         'ParagonIE\\ConstantTime\\Encoding' => __DIR__ . '/..' . '/paragonie/constant_time_encoding/src/Encoding.php',
         'ParagonIE\\ConstantTime\\Hex' => __DIR__ . '/..' . '/paragonie/constant_time_encoding/src/Hex.php',
         'ParagonIE\\ConstantTime\\RFC4648' => __DIR__ . '/..' . '/paragonie/constant_time_encoding/src/RFC4648.php',
+        'ParagonIE\\Sodium\\Compat' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Compat.php',
+        'ParagonIE\\Sodium\\Core\\BLAKE2b' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Core/BLAKE2b.php',
+        'ParagonIE\\Sodium\\Core\\ChaCha20' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Core/ChaCha20.php',
+        'ParagonIE\\Sodium\\Core\\ChaCha20\\Ctx' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Core/ChaCha20/Ctx.php',
+        'ParagonIE\\Sodium\\Core\\ChaCha20\\IetfCtx' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Core/ChaCha20/IetfCtx.php',
+        'ParagonIE\\Sodium\\Core\\Curve25519' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Core/Curve25519.php',
+        'ParagonIE\\Sodium\\Core\\Curve25519\\Fe' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Core/Curve25519/Fe.php',
+        'ParagonIE\\Sodium\\Core\\Curve25519\\Ge\\Cached' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Core/Curve25519/Ge/Cached.php',
+        'ParagonIE\\Sodium\\Core\\Curve25519\\Ge\\P1p1' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Core/Curve25519/Ge/P1p1.php',
+        'ParagonIE\\Sodium\\Core\\Curve25519\\Ge\\P2' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Core/Curve25519/Ge/P2.php',
+        'ParagonIE\\Sodium\\Core\\Curve25519\\Ge\\P3' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Core/Curve25519/Ge/P3.php',
+        'ParagonIE\\Sodium\\Core\\Curve25519\\Ge\\Precomp' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Core/Curve25519/Ge/Precomp.php',
+        'ParagonIE\\Sodium\\Core\\Curve25519\\H' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Core/Curve25519/H.php',
+        'ParagonIE\\Sodium\\Core\\Ed25519' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Core/Ed25519.php',
+        'ParagonIE\\Sodium\\Core\\HChaCha20' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Core/HChaCha20.php',
+        'ParagonIE\\Sodium\\Core\\HSalsa20' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Core/HSalsa20.php',
+        'ParagonIE\\Sodium\\Core\\Poly1305' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Core/Poly1305.php',
+        'ParagonIE\\Sodium\\Core\\Poly1305\\State' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Core/Poly1305/State.php',
+        'ParagonIE\\Sodium\\Core\\Salsa20' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Core/Salsa20.php',
+        'ParagonIE\\Sodium\\Core\\SipHash' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Core/SipHash.php',
+        'ParagonIE\\Sodium\\Core\\Util' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Core/Util.php',
+        'ParagonIE\\Sodium\\Core\\X25519' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Core/X25519.php',
+        'ParagonIE\\Sodium\\Core\\XChaCha20' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Core/XChaCha20.php',
+        'ParagonIE\\Sodium\\Core\\Xsalsa20' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Core/Xsalsa20.php',
+        'ParagonIE\\Sodium\\Crypto' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/Crypto.php',
+        'ParagonIE\\Sodium\\File' => __DIR__ . '/..' . '/paragonie/sodium_compat/namespaced/File.php',
         'Pdo\\Dblib' => __DIR__ . '/..' . '/symfony/polyfill-php84/Resources/stubs/Pdo/Dblib.php',
         'Pdo\\Firebird' => __DIR__ . '/..' . '/symfony/polyfill-php84/Resources/stubs/Pdo/Firebird.php',
         'Pdo\\Mysql' => __DIR__ . '/..' . '/symfony/polyfill-php84/Resources/stubs/Pdo/Mysql.php',
@@ -7899,9 +7939,9 @@ class ComposerStaticInit76aa84c8a264ff575ba343ec8e7b4631
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit76aa84c8a264ff575ba343ec8e7b4631::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit76aa84c8a264ff575ba343ec8e7b4631::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit76aa84c8a264ff575ba343ec8e7b4631::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit657389e2b6ef2111f494ee81f01766f2::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit657389e2b6ef2111f494ee81f01766f2::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit657389e2b6ef2111f494ee81f01766f2::$classMap;
 
         }, null, ClassLoader::class);
     }

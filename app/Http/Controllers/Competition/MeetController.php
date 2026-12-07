@@ -55,6 +55,7 @@ class MeetController extends Controller
                 'startLists' => $user->canAny(['events.manage', 'entries.manage', 'competition.manage']),
                 'entries' => $user->canAny(['entries.manage', 'entries.manage-own-school']),
                 'officials' => $user->can(Permission::AssignmentsManage->value),
+                'accreditation' => $user->can(Permission::AccreditationManage->value),
             ],
         ]);
     }

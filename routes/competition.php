@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Route;
 | bibs, seeding into heats or flights, and start lists.
 */
 Route::get('meets', MeetController::class)
-    ->middleware(['auth', 'verified', 'permission:entries.manage|entries.manage-own-school|competition.manage|assignments.manage'])
+    ->middleware(['auth', 'verified', 'permission:entries.manage|entries.manage-own-school|competition.manage|assignments.manage|accreditation.manage'])
     ->name('meets.index');
 
 /*

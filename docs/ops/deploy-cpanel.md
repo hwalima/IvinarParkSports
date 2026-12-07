@@ -115,6 +115,8 @@ The private key never leaves the PC. Revoke a lost PC's key in the same cPanel s
 
 `~/arena/.env` holds production settings and secrets. Edit it in **File Manager** (home › `arena` › `.env` › Edit › Save Changes). Type secrets there only; never commit them or paste them anywhere else.
 
+**Accreditation signing key.** Tags are signed with `ARENA_CREDENTIAL_KEY` (blueprint 06 §2). Make it once on the dev PC or venue server with `php artisan arena:credential-key`, then copy the two lines `ARENA_CREDENTIAL_KEY=…` and `ARENA_CREDENTIAL_KEY_ID=…` (and any `ARENA_CREDENTIAL_PREVIOUS_*` lines) into this `.env` the same way. Both servers must hold the same key, or tags printed on one fail at gates run by the other. Until it is set, the accreditation page shows a warning.
+
 Settings are cached, so after any change:
 
 ```bash

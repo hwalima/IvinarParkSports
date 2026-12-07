@@ -151,8 +151,13 @@ team_scores     event_id, organisation_id, age_group_id, gender, points, golds, 
 ### Access and tickets (Phase 1 access; Phase 2 tickets)
 
 ```
-credentials       uuid UNIQUE, event_id, holder_type, holder_id, category, zones JSON,
-                  valid_from, valid_to, signature, revoked_at, printed_at
+access_zones      event_id, number (1–9), name, categories JSON     -- the zone matrix; UNIQUE(event_id, number)
+credentials       uuid UNIQUE, event_id, holder_type (athlete|user|guest), holder_id NULL,
+                  name, organisation, role_title, category, zones JSON, valid_from, valid_to,
+                  printed_at, print_count, revoked_at, revoked_by, revoked_reason, issued_by
+                  -- no signature column: Ed25519 is deterministic, so the QR is signed when
+                  -- printed or checked, and a key rotation needs no rewrite. Name, school and
+                  -- role are copied on issue so a printed tag and its record always agree.
 gates             venue_id, name, zone_from, zone_to, anti_passback
 access_scans      uuid UNIQUE, credential_id, gate_id, device_id, direction (in|out),
                   decision (allow|deny), reason, scanned_at, synced_at          -- high volume

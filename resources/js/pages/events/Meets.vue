@@ -4,6 +4,7 @@ import {
     CalendarDays,
     ClipboardList,
     FileText,
+    IdCard,
     ListOrdered,
     Lock,
     Medal,
@@ -19,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { daysUntil, formatDate, formatDateRange } from '@/lib/format';
 import { entries, programme, startLists } from '@/routes/events';
 import { index as meetsIndex } from '@/routes/meets';
+import { index as accreditationIndex } from '@/routes/accreditation';
 import { index as officialsIndex } from '@/routes/officials';
 import type { CompetitionEvent } from '@/types/arena';
 
@@ -36,6 +38,7 @@ const props = defineProps<{
         startLists: boolean;
         entries: boolean;
         officials: boolean;
+        accreditation: boolean;
     };
 }>();
 
@@ -240,6 +243,16 @@ function countdown(meet: Meet): string {
                     >
                         <Link :href="officialsIndex(meet.id)">
                             <UserCog class="size-4" /> Officials
+                        </Link>
+                    </Button>
+                    <Button
+                        v-if="can.accreditation"
+                        size="sm"
+                        variant="outline"
+                        as-child
+                    >
+                        <Link :href="accreditationIndex(meet.id)">
+                            <IdCard class="size-4" /> Accreditation
                         </Link>
                     </Button>
                 </footer>
