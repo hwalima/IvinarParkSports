@@ -4,7 +4,7 @@ Update this file at the end of every working session: move finished items to **D
 
 **Phase:** 1 — District meet (MUST). **Plan week:** 2 of 10 (week of 7 Dec 2026), with roadmap weeks 1–6 built. See `ops/roadmap.md`.
 **Last checked against code:** commit `d6b912e` plus the call room (7 Dec 2026).
-**Online copy:** runs the release from 5 Dec. Commits `4f9be4c` (demo meet) and `c03c65b` (live screens) are not pushed or deployed yet.
+**Online copy:** runs `e9b2659` (call room), deployed 7 Dec 2026. The server has no `~/.my.cnf` yet, so the pre-deploy database backup could not run.
 
 ## Done
 
