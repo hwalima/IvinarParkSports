@@ -21,7 +21,7 @@ use Inertia\Response;
 
 /**
  * The meet programme: which disciplines run for which age groups, when and
- * where (blueprint §7.1).
+ * where (blueprint 05 §1).
  */
 class ProgrammeController extends Controller
 {

@@ -11,7 +11,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Who may change entries, and which entries are allowed (blueprint §7.3):
+ * Who may change entries, and which entries are allowed (blueprint 05 §3):
  * age eligibility, entries per school per item, events per athlete.
  */
 class EntryRules

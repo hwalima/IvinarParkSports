@@ -16,7 +16,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The venue itself and its bookable spaces: track, field areas, pitch, hall, gates (blueprint §7.17).
+ * The venue itself and its bookable spaces: track, field areas, pitch, hall, gates (blueprint 09 §1).
  */
 class VenueController extends Controller
 {

@@ -14,7 +14,7 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
- * Provinces, districts, clusters and schools (blueprint §8.2).
+ * Provinces, districts, clusters and schools (blueprint 03).
  *
  * @property int $id
  * @property OrganisationType $type

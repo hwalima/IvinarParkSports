@@ -6,7 +6,7 @@ use App\Enums\DisciplineType;
 use App\Models\Unit;
 
 /**
- * How a heat is timed (blueprint §7.5). The Technical Delegate sets it on
+ * How a heat is timed (blueprint 05 §7). The Technical Delegate sets it on
  * the round (settings.track):
  *
  *  - mode "lane": each timekeeper watches one lane (sprints, hurdles).

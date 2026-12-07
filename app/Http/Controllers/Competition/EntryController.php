@@ -24,7 +24,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Entries (blueprint §7.3). Team Managers see and change their own school;
+ * Entries (blueprint 05 §3). Team Managers see and change their own school;
  * the Meet Director and Technical Delegate see every school and can make
  * late changes after the deadline.
  */

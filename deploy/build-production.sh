@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the `production` branch on this machine and push it to GitHub.
-# cPanel pulls that branch and runs .cpanel.yml (see docs/DEPLOY.md).
+# The server pulls that branch and runs deploy/cpanel-deploy.sh (see docs/ops/deploy-cpanel.md).
 #
 # This does locally what .github/workflows/build-production.yml would do on
 # GitHub, so deploys do not depend on GitHub Actions:
@@ -65,7 +65,10 @@ rm -rf "$WORK/app/tests" "$WORK/app/.github" "$WORK/app/.githooks"
 # --- 2. Front end ---
 say "Building the front end"
 npm ci --no-audit --no-fund --loglevel=error
-npm run build
+# The shared host has no Reverb, so its pages poll. Blank the socket
+# settings so this PC's .env (a local Reverb) is not baked into the build;
+# values already in the environment win over .env in Vite.
+VITE_REVERB_APP_KEY= VITE_REVERB_HOST= VITE_REVERB_PORT= VITE_REVERB_SCHEME= npm run build
 cp -r public/build "$WORK/app/public/build"
 
 # --- 3. Composer packages for production ---
@@ -108,7 +111,7 @@ say "Committed build of $SHORT to production ($(git rev-parse --short HEAD))"
 if [ "$PUSH" -eq 1 ]; then
     say "Pushing production to GitHub"
     git push -q origin production
-    say "Done. In cPanel › Git Version Control: Update from Remote, then Deploy HEAD Commit."
+    say "Done. Now run the server step in docs/ops/deploy-cpanel.md (ssh arena-cpanel ...)."
 else
     say "Not pushed (--no-push). Push later with: git push origin production"
 fi

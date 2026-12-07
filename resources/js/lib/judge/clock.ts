@@ -2,7 +2,7 @@ import { ref } from 'vue';
 import { time as timeRoute } from '@/routes';
 
 /**
- * One clock for every pad (blueprint §12.1). The device asks the server for
+ * One clock for every pad (blueprint 04 §7). The device asks the server for
  * its time about ten times, keeps the answers with the shortest round trip
  * and takes the median offset. It syncs again every minute, and the last
  * offset is kept on the device so a pad that loses the network still stops

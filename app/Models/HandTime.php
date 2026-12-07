@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * One timekeeper's watch for one lane or finishing place (blueprint §7.5).
+ * One timekeeper's watch for one lane or finishing place (blueprint 05 §7).
  * Either a stop on the synced clock (stop_at_ms) or a reading typed from a
  * stopwatch (elapsed_ms). Append-only: a correction supersedes the row.
  *

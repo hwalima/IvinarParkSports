@@ -21,7 +21,7 @@ import { formatTime, parseTime, ruleLabel } from '@/lib/judge/timing';
 import type { ResultRow, TrackPad } from '@/lib/judge/track';
 
 /**
- * The Chief Timekeeper's desk (blueprint §7.5): every watch per lane, the
+ * The Chief Timekeeper's desk (blueprint 05 §7): every watch per lane, the
  * official time the rule gives, codes, wind and the finishing order. When it
  * all checks out, the heat goes to the Track Referee.
  */

@@ -18,7 +18,7 @@ import ClockBadge from './ClockBadge.vue';
 import RaceClock from './RaceClock.vue';
 
 /**
- * One timekeeper's watch (blueprint §7.5): pick a lane (or a finishing
+ * One timekeeper's watch (blueprint 05 §7): pick a lane (or a finishing
  * place) and a watch number once, then one big STOP per race. The stop is a
  * moment on ARENA's clock, so it works out the same time on every phone.
  */

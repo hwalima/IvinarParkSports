@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * One field attempt (blueprint §8.4). Append-only: a correction is a new
+ * One field attempt (blueprint 03). Append-only: a correction is a new
  * row with a higher version; the row it replaces gets superseded_at.
  *
  * @property int $id

@@ -20,6 +20,8 @@ export type Athlete = {
     name: string;
     school: string;
     withdrawn: boolean;
+    /** Withdrawn or DNS from the call room: ranked, never called up (blueprint 05 §9). */
+    absent?: boolean;
 };
 
 export type Attempt = {
@@ -234,6 +236,12 @@ export function usePad(initial: Snapshot) {
     const order = computed(() =>
         snap.value.athletes.map((athlete) => String(athlete.id)),
     );
+    /** The competition order skips absent athletes; the ranking keeps them. */
+    const present = computed(() =>
+        snap.value.athletes
+            .filter((athlete) => !athlete.absent)
+            .map((athlete) => String(athlete.id)),
+    );
     const athletes = computed(
         () =>
             new Map(
@@ -285,7 +293,7 @@ export function usePad(initial: Snapshot) {
     );
     const horizontalPlan = computed<HPlan>(() =>
         planHorizontal(
-            order.value,
+            present.value,
             series.value,
             settings.value.rounds,
             settings.value.cut,
@@ -296,7 +304,7 @@ export function usePad(initial: Snapshot) {
         rankVertical(heights.value, records.value, settings.value.jump_off),
     );
     const verticalPlan = computed<VPlan>(() =>
-        planVertical(order.value, heights.value, records.value),
+        planVertical(present.value, heights.value, records.value),
     );
     const nextHeight = computed(() =>
         suggestNext(

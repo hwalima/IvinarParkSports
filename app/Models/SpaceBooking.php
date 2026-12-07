@@ -11,7 +11,7 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
- * An event's claim on a space for a time window (blueprint §7.17). Setup
+ * An event's claim on a space for a time window (blueprint 09 §1). Setup
  * and teardown time count when checking for clashes.
  *
  * @property int $id

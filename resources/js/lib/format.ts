@@ -1,4 +1,4 @@
-const TZ = 'Africa/Harare';
+export const TZ = 'Africa/Harare';
 
 const MONTHS = [
     'Jan',
@@ -74,4 +74,14 @@ export function initials(name: string): string {
         .slice(0, 2)
         .map((part) => part[0]?.toUpperCase() ?? '')
         .join('');
+}
+
+/** "14:05" for an instant (ms since the epoch), on the venue's clock. */
+export function clockTime(ms: number, seconds = false): string {
+    return new Intl.DateTimeFormat('en-GB', {
+        timeZone: TZ,
+        hour: '2-digit',
+        minute: '2-digit',
+        ...(seconds ? { second: '2-digit' } : {}),
+    }).format(new Date(ms));
 }

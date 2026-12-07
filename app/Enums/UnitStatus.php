@@ -3,7 +3,7 @@
 namespace App\Enums;
 
 /**
- * The state machine every heat or flight goes through (blueprint §7.4).
+ * The state machine every heat or flight goes through (blueprint 05 §5).
  */
 enum UnitStatus: string
 {

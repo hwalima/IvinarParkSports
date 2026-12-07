@@ -16,7 +16,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The field judge pad (blueprint §9.1, §13.3): pick a flight, record
+ * The field judge pad (blueprint 05 §6, 07 §7): pick a flight, record
  * attempts (also offline, through the outbox), then hand the flight to the
  * referee.
  */

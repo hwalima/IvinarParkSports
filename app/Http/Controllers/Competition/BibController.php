@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Bib numbers (blueprint §7.3): hand out, change one, print.
+ * Bib numbers (blueprint 05 §3): hand out, change one, print.
  */
 class BibController extends Controller
 {

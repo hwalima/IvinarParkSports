@@ -54,7 +54,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Date::use(CarbonImmutable::class);
 
-        // No N+1 queries: lazy loading throws outside production (blueprint §15).
+        // No N+1 queries: lazy loading throws outside production (blueprint 02 §4).
         Model::preventLazyLoading(! app()->isProduction());
 
         DB::prohibitDestructiveCommands(

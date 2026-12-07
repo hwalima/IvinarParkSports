@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\UnitStatus;
+use App\Events\UnitUpdated;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -34,6 +35,18 @@ class Unit extends Model
     ];
 
     /**
+     * Every saved change to a heat's results or status tells the screens.
+     */
+    protected static function booted(): void
+    {
+        static::saved(function (Unit $unit) {
+            if ($unit->wasRecentlyCreated || $unit->wasChanged(['seq', 'status'])) {
+                UnitUpdated::announce($unit);
+            }
+        });
+    }
+
+    /**
      * @return HasMany<StartSignal, $this>
      */
     public function startSignals(): HasMany
@@ -47,6 +60,14 @@ class Unit extends Model
     public function handTimes(): HasMany
     {
         return $this->hasMany(HandTime::class);
+    }
+
+    /**
+     * @return HasMany<CallRoomCheck, $this>
+     */
+    public function callRoomChecks(): HasMany
+    {
+        return $this->hasMany(CallRoomCheck::class);
     }
 
     /**

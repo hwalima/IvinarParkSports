@@ -8,7 +8,7 @@ return new class extends Migration
 {
     /**
      * Staff accounts are created by admins and can be switched off without
-     * being deleted, so their audit history stays intact (blueprint §14).
+     * being deleted, so their audit history stays intact (blueprint 02 §5).
      */
     public function up(): void
     {

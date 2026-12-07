@@ -3,7 +3,7 @@
 namespace App\Enums;
 
 /**
- * Staff roles (blueprint §3).
+ * Staff roles (blueprint 01 §4).
  *
  * Roles grant module-level permissions. Event-level rights (e.g. "this field
  * judge may write to Girls U17 Triple Jump only") come later from the

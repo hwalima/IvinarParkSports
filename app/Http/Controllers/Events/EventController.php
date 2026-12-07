@@ -22,7 +22,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Every event at the venue, whatever its kind (blueprint §1.3, §7.1).
+ * Every event at the venue, whatever its kind (blueprint 01 §2, 05 §1).
  */
 class EventController extends Controller
 {

@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Track timing (blueprint §7.5, §8.4, §12) and referee sign-off (§7.4).
+ * Track timing (blueprint 05 §7, 03, 04 §7) and referee sign-off (blueprint 05 §5).
  *
  *  - start_signals: the starter's START, on the synced clock. A recall
  *    (false start) marks it recalled; the next START replaces it.

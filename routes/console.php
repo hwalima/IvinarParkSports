@@ -11,7 +11,7 @@ Artisan::command('inspire', function () {
 
 /*
 | Signed results become FINAL when their protest window runs out
-| (blueprint §7.4). The cron entry in DEPLOY.md runs the scheduler.
+| (blueprint 05 §5). The cron entry in docs/ops/deploy-cpanel.md runs the scheduler.
 */
 Artisan::command('results:finalise', function (UnitLifecycle $lifecycle) {
     $closed = $lifecycle->finaliseDue();

@@ -13,7 +13,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The catalogue of athletics disciplines a meet can offer (blueprint §7.1).
+ * The catalogue of athletics disciplines a meet can offer (blueprint 05 §1).
  */
 class DisciplineController extends Controller
 {

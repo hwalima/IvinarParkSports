@@ -17,7 +17,7 @@ use Inertia\Response;
 use Spatie\Activitylog\Models\Activity;
 
 /**
- * The referees' results desk (blueprint §7.4): every heat and flight that has
+ * The referees' results desk (blueprint 05 §5): every heat and flight that has
  * started, what state it is in, and the sign-off, protest and publish
  * actions the signed-in official may take.
  */

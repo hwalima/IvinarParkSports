@@ -9,7 +9,7 @@ use App\Http\Controllers\Setup\VenueController;
 use Illuminate\Support\Facades\Route;
 
 /*
-| Events of every kind (blueprint §1.3): details, sessions, space bookings
+| Events of every kind (blueprint 01 §2): details, sessions, space bookings
 | and, for competitions, age groups. Meet Director, Venue Manager and
 | Technical Delegate.
 */
@@ -33,7 +33,7 @@ Route::middleware(['auth', 'verified', 'permission:events.manage'])->group(funct
     });
 
     /*
-    | Venue and catalogues (blueprint §7.1, §7.17).
+    | Venue and catalogues (blueprint 05 §1, 09 §1).
     */
     Route::prefix('setup')->name('setup.')->group(function () {
         Route::get('venue', [VenueController::class, 'show'])->name('venue.show');

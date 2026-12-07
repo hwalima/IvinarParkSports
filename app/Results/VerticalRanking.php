@@ -3,7 +3,7 @@
 namespace App\Results;
 
 /**
- * High jump and pole vault (blueprint §7.6, World Athletics TR 26.8).
+ * High jump and pole vault (blueprint 05 §6, World Athletics TR 26.8).
  *
  * Each athlete has a record per bar height: a string of "O" (cleared),
  * "X" (failed), "-" (passed) and "r" (retired), e.g. "XXO" or "X-".

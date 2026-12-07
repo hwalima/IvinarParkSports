@@ -3,7 +3,7 @@
 namespace App\Results;
 
 /**
- * Who jumps next in high jump or pole vault (blueprint §7.6).
+ * Who jumps next in high jump or pole vault (blueprint 05 §6).
  *
  * The bar is at the lowest height where an athlete still in the competition
  * has not cleared, passed or been eliminated. At that height athletes jump

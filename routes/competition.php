@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Competition\BibController;
+use App\Http\Controllers\Competition\CallRoomController;
 use App\Http\Controllers\Competition\EntryController;
 use App\Http\Controllers\Competition\EntryImportController;
 use App\Http\Controllers\Competition\EntryRulesController;
@@ -15,7 +16,7 @@ use App\Http\Controllers\Competition\TrackController;
 use Illuminate\Support\Facades\Route;
 
 /*
-| Athletics competition (blueprint §7.3, §7.4): the meet programme, entries,
+| Athletics competition (blueprint 05 §3, 05 §4): the meet programme, entries,
 | bibs, seeding into heats or flights, and start lists.
 */
 Route::get('meets', MeetController::class)
@@ -23,7 +24,7 @@ Route::get('meets', MeetController::class)
     ->name('meets.index');
 
 /*
-| Every pad's offline outbox sends here (blueprint §9.1). Each change is
+| Every pad's offline outbox sends here (blueprint 04 §4). Each change is
 | idempotent by uuid and checked against the official's role.
 */
 Route::post('results/sync', ResultsSyncController::class)
@@ -31,7 +32,7 @@ Route::post('results/sync', ResultsSyncController::class)
     ->name('results.sync');
 
 /*
-| Field judge pad (blueprint §9.1, §13.3).
+| Field judge pad (blueprint 05 §6, 07 §7).
 */
 Route::middleware(['auth', 'verified', 'permission:results.enter-field'])
     ->prefix('judge')
@@ -45,7 +46,7 @@ Route::middleware(['auth', 'verified', 'permission:results.enter-field'])
     });
 
 /*
-| Track pads (blueprint §7.5): starter, timekeepers, Chief Timekeeper's desk.
+| Track pads (blueprint 05 §7): starter, timekeepers, Chief Timekeeper's desk.
 */
 Route::middleware(['auth', 'verified', 'permission:results.start|results.enter-track'])
     ->prefix('track')
@@ -59,7 +60,24 @@ Route::middleware(['auth', 'verified', 'permission:results.start|results.enter-t
     });
 
 /*
-| Referees' results desk (blueprint §7.4): sign-off, protests, publishing.
+| Call room (blueprint 05 §9): the steward checks athletes in before each
+| heat or flight; closing it marks the absent DNS.
+*/
+Route::middleware(['auth', 'verified', 'permission:callroom.check-in'])
+    ->prefix('call-room')
+    ->name('callroom.')
+    ->group(function () {
+        Route::get('/', [CallRoomController::class, 'index'])->name('index');
+        Route::get('units/{unit}', [CallRoomController::class, 'show'])->name('show');
+        Route::get('units/{unit}/snapshot', [CallRoomController::class, 'snapshot'])->name('snapshot');
+        Route::post('units/{unit}/open', [CallRoomController::class, 'open'])->name('open');
+        Route::post('units/{unit}/close', [CallRoomController::class, 'close'])->name('close');
+        Route::post('units/{unit}/reopen', [CallRoomController::class, 'reopen'])->name('reopen');
+        Route::put('units/{unit}/athletes/{position}', [CallRoomController::class, 'check'])->whereNumber('position')->name('check');
+    });
+
+/*
+| Referees' results desk (blueprint 05 §5): sign-off, protests, publishing.
 */
 Route::middleware(['auth', 'verified', 'permission:results.confirm-track|results.confirm-field|results.publish|protests.rule'])
     ->prefix('results')

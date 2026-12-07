@@ -3,7 +3,7 @@
 namespace App\Results;
 
 /**
- * The hand-timing rule (blueprint §7.5, World Athletics rule 19):
+ * The hand-timing rule (blueprint 05 §7, World Athletics rule 19):
  *
  *  - Each watch is read up to the next 1/10 s (12.31 → 12.4; 12.30 stays).
  *  - Three watches: if two agree, their time stands; if all three differ,

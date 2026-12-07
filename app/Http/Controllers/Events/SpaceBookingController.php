@@ -15,7 +15,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * The spaces an event uses and when (blueprint §7.17).
+ * The spaces an event uses and when (blueprint 09 §1).
  */
 class SpaceBookingController extends Controller
 {

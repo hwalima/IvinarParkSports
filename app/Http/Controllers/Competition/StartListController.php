@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Printable start lists (blueprint §7.4): one item, or every drawn item in
+ * Printable start lists (blueprint 05 §4): one item, or every drawn item in
  * a session or the whole meet, in programme order.
  */
 class StartListController extends Controller
