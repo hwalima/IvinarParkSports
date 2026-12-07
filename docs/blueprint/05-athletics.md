@@ -56,7 +56,7 @@ OFFICIAL ─protest→ UNDER_PROTEST ─resolve→ FINAL     (or reopen → IN_P
 - **AWAITING_PHOTO_FINISH:** entered when the photo-finish judge opens the unit's finish or the referee calls for one. Screens show the line-up (lanes and names, no places or times) with an "Awaiting photo finish" badge, so the crowd knows why results are not up.
 - Screens always show the state badge so no one mistakes a provisional result for a final one.
 - ✅ **Automatic finalise:** `results:finalise` (scheduled every minute in `routes/console.php`) moves OFFICIAL units to FINAL when `protest_until` passes with no open protest. It runs on both targets (cron on cPanel runs `schedule:run` every minute).
-- ⬜ Call room states (SCHEDULED → CALL_ROOM_OPEN → CALL_ROOM_CLOSED) driven by the call room steward (section 9).
+- ✅ Call room states (SCHEDULED → CALL_ROOM_OPEN → CALL_ROOM_CLOSED) driven by the call room steward (section 9). The call room is optional: START or a first attempt still moves a SCHEDULED unit to IN_PROGRESS.
 
 ## 6. Field results — MUST ✅
 
@@ -96,11 +96,19 @@ Every attempt goes to the outbox at once and on to scoreboards and the announcer
 - **Qualifiers** for the next level: top N per programme item plus best losers if configured, exported straight into the next meet's entries.
 - Acceptance: standings recomputed from FINAL results always equal the stored `team_scores`.
 
-## 9. Call room — MUST ⬜
+## 9. Call room — MUST ✅
 
 - Steward opens the call room for a unit, checks each athlete in (bib, spikes), and closes it.
 - Closing marks every athlete not checked in as **DNS**, after a confirm step listing them.
 - Check-in counts as athlete attendance.
+
+As built (`App\Results\CallRoom`, `/call-room`, permission `callroom.check-in`):
+
+- Check-ins live in `call_room_checks` (one row per athlete, with a bib-problem flag and a note). Sending the same check twice changes nothing; each change takes the unit lock and moves `seq` once.
+- Closing writes a new **DNS** performance version (`client_id` `call-room`) for everyone not checked in, for track and field alike. Withdrawn athletes and those already DNS are skipped.
+- **Reopen for a latecomer** (CALL_ROOM_CLOSED → CALL_ROOM_OPEN) writes an OK version over each DNS the call room wrote, never over a DNS from the timing desk.
+- Field flights leave DNS and withdrawn athletes out of the competition order (`absent` in the pad snapshot) but still rank them as DNS.
+- The steward's pad polls every 5 s so two stewards on one unit stay in step.
 
 ## 10. Results output — MUST 🟡
 

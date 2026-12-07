@@ -2,6 +2,7 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import {
     Building2,
+    DoorOpen,
     Medal,
     LayoutGrid,
     ListChecks,
@@ -32,6 +33,7 @@ import { dashboard } from '@/routes';
 import { index as usersIndex } from '@/routes/admin/users';
 import { index as athletesIndex } from '@/routes/registry/athletes';
 import { index as organisationsIndex } from '@/routes/registry/organisations';
+import { index as callRoomIndex } from '@/routes/callroom';
 import { index as displaysIndex } from '@/routes/displays';
 import { index as eventsIndex } from '@/routes/events';
 import { index as liveIndex } from '@/routes/live';
@@ -96,6 +98,12 @@ const allGroups: NavGroup[] = [
                     'entries.manage-own-school',
                     'competition.manage',
                 ],
+            },
+            {
+                title: 'Call room',
+                href: callRoomIndex(),
+                icon: DoorOpen,
+                permission: 'callroom.check-in',
             },
             {
                 title: 'Judge pad',

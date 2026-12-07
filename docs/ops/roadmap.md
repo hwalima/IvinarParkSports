@@ -4,21 +4,21 @@ Facility handover in the project charter: 29 January 2027. District meet: Februa
 
 ## Phase 1 — District meet (MUST), built by mid-January 2027
 
-| Week       | Deliverable                                                                                                                                                                  | State             |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| 1 (30 Nov) | Repo, Docker services, auth, roles, brand tokens, checks                                                                                                                     | ✅                |
-| 2 (7 Dec)  | Multi-event foundation (event kinds, spaces, bookings), venue, age groups, disciplines, registry                                                                             | ✅                |
-| 3 (14 Dec) | Programme, entries + Excel import, bibs, seeding, heats/lanes, start lists PDF                                                                                               | ✅                |
-| 4          | Field judge pad (horizontal + vertical) with offline outbox; ranking engines + tests                                                                                         | ✅                |
-| 5          | Starter + timekeeper pads, clock sync, hand-timing rule, referee sign-off, state machine                                                                                     | ✅                |
-| —          | _Festive break (~24 Dec – 5 Jan): limited work, testing only_                                                                                                                |                   |
-| 6          | Scoreboards with configurable LED canvas, polling + Reverb, public portal, call room                                                                                         | 🟡 call room left |
-| 7          | Devices + assignments, accreditation + signed QR tags, gate app, headcount, staff attendance                                                                                 | ⬜                |
-| 8          | Announcer console, points/medals/records, qualifiers, reports, results push to the online copy; **venue network + Starlink install**; Screen Player PC on the **LED screen** | ⬜                |
-| 9          | Load test, **full rehearsal at the venue on the real LED screen**, failover test, fixes                                                                                      | ⬜                |
-| 10         | Freeze; train officials and the NASH technical team; go-live                                                                                                                 | ⬜                |
+| Week       | Deliverable                                                                                                                                                                  | State |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| 1 (30 Nov) | Repo, Docker services, auth, roles, brand tokens, checks                                                                                                                     | ✅    |
+| 2 (7 Dec)  | Multi-event foundation (event kinds, spaces, bookings), venue, age groups, disciplines, registry                                                                             | ✅    |
+| 3 (14 Dec) | Programme, entries + Excel import, bibs, seeding, heats/lanes, start lists PDF                                                                                               | ✅    |
+| 4          | Field judge pad (horizontal + vertical) with offline outbox; ranking engines + tests                                                                                         | ✅    |
+| 5          | Starter + timekeeper pads, clock sync, hand-timing rule, referee sign-off, state machine                                                                                     | ✅    |
+| —          | _Festive break (~24 Dec – 5 Jan): limited work, testing only_                                                                                                                |       |
+| 6          | Scoreboards with configurable LED canvas, polling + Reverb, public portal, call room                                                                                         | ✅    |
+| 7          | Devices + assignments, accreditation + signed QR tags, gate app, headcount, staff attendance                                                                                 | ⬜    |
+| 8          | Announcer console, points/medals/records, qualifiers, reports, results push to the online copy; **venue network + Starlink install**; Screen Player PC on the **LED screen** | ⬜    |
+| 9          | Load test, **full rehearsal at the venue on the real LED screen**, failover test, fixes                                                                                      | ⬜    |
+| 10         | Freeze; train officials and the NASH technical team; go-live                                                                                                                 | ⬜    |
 
-Weeks 2–5 finished ahead of plan (by 5 Dec), and week 6 apart from the call room by 7 Dec. Use the gained time on the Phase 1 gaps listed in `STATUS.md` (devices, assignments, conflict-of-interest, protests) before starting Phase 2.
+Weeks 2–5 finished ahead of plan (by 5 Dec), and week 6 by 7 Dec. Use the gained time on the Phase 1 gaps listed in `STATUS.md` (devices, assignments, conflict-of-interest, protests) before starting Phase 2.
 
 ## Phase 2 — Provincial meet (SHOULD)
 

@@ -15,6 +15,7 @@ void createInertiaApp({
             case name === 'Welcome':
             case name === 'judge/Pad':
             case name === 'track/Pad':
+            case name === 'callroom/Unit':
             case name === 'screen/Show':
                 return null;
             case name.startsWith('live/'):

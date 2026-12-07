@@ -58,6 +58,7 @@ final class DemoMeet
         'timekeeper2' => ['Demo Timekeeper 2', Role::Timekeeper],
         'timekeeper3' => ['Demo Timekeeper 3', Role::Timekeeper],
         'referee' => ['Demo Track Referee', Role::TrackReferee],
+        'steward' => ['Demo Call Room Steward', Role::CallRoomSteward],
         'judge' => ['Demo Field Judge', Role::FieldJudge],
         'field-referee' => ['Demo Field Referee', Role::FieldReferee],
         'jury' => ['Demo Jury of Appeal', Role::JuryOfAppeal],

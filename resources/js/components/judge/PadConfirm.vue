@@ -58,6 +58,7 @@ function confirm(): void {
                     >
                 </div>
             </div>
+            <slot />
             <div class="mt-3 grid grid-cols-2 gap-3">
                 <button
                     type="button"

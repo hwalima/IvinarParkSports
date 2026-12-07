@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Competition\BibController;
+use App\Http\Controllers\Competition\CallRoomController;
 use App\Http\Controllers\Competition\EntryController;
 use App\Http\Controllers\Competition\EntryImportController;
 use App\Http\Controllers\Competition\EntryRulesController;
@@ -56,6 +57,23 @@ Route::middleware(['auth', 'verified', 'permission:results.start|results.enter-t
         Route::get('units/{unit}/{role}', [TrackController::class, 'pad'])->whereIn('role', TrackController::ROLES)->name('pad');
         Route::post('units/{unit}/finish', [TrackController::class, 'finish'])->middleware('permission:results.enter-track')->name('finish');
         Route::post('units/{unit}/reopen', [TrackController::class, 'reopen'])->middleware('permission:results.confirm-track')->name('reopen');
+    });
+
+/*
+| Call room (blueprint 05 §9): the steward checks athletes in before each
+| heat or flight; closing it marks the absent DNS.
+*/
+Route::middleware(['auth', 'verified', 'permission:callroom.check-in'])
+    ->prefix('call-room')
+    ->name('callroom.')
+    ->group(function () {
+        Route::get('/', [CallRoomController::class, 'index'])->name('index');
+        Route::get('units/{unit}', [CallRoomController::class, 'show'])->name('show');
+        Route::get('units/{unit}/snapshot', [CallRoomController::class, 'snapshot'])->name('snapshot');
+        Route::post('units/{unit}/open', [CallRoomController::class, 'open'])->name('open');
+        Route::post('units/{unit}/close', [CallRoomController::class, 'close'])->name('close');
+        Route::post('units/{unit}/reopen', [CallRoomController::class, 'reopen'])->name('reopen');
+        Route::put('units/{unit}/athletes/{position}', [CallRoomController::class, 'check'])->whereNumber('position')->name('check');
     });
 
 /*

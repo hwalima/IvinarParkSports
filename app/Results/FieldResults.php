@@ -2,8 +2,10 @@
 
 namespace App\Results;
 
+use App\Enums\EntryStatus;
 use App\Enums\UnitStatus;
 use App\Models\Attempt;
+use App\Models\Performance;
 use App\Models\StartPosition;
 use App\Models\Unit;
 use App\Models\User;
@@ -52,6 +54,14 @@ class FieldResults
         $positions = $unit->startPositions()->with('entry.athlete', 'entry.school')->get();
         $attempts = $unit->currentAttempts()->orderBy('id')->get();
 
+        // Withdrawn athletes and call-room DNS keep their place in the
+        // results but are never called up (blueprint 05 §9).
+        $dns = $unit->performances()->whereNull('superseded_at')->where('status', Performance::DNS)->pluck('start_position_id')->map(fn ($id) => (int) $id)->all();
+        $absent = array_values($positions
+            ->filter(fn (StartPosition $position) => $position->entry->status === EntryStatus::Withdrawn || in_array($position->id, $dns, true))
+            ->map(fn (StartPosition $position) => $position->id)
+            ->all());
+
         return [
             'unit' => [
                 'id' => $unit->id,
@@ -74,9 +84,10 @@ class FieldResults
                 'name' => $position->entry->displayName(),
                 'school' => $position->entry->school->short_name ?? $position->entry->school->name,
                 'withdrawn' => $position->entry->status->value === 'withdrawn',
+                'absent' => in_array($position->id, $absent, true),
             ])->values()->all(),
             'attempts' => $attempts->map(fn (Attempt $attempt) => self::present($attempt))->values()->all(),
-            'standings' => $this->standings($settings, array_values($positions->map(fn (StartPosition $position) => $position->id)->all()), $attempts),
+            'standings' => $this->standings($settings, array_values($positions->map(fn (StartPosition $position) => $position->id)->all()), $attempts, $absent),
         ];
     }
 
@@ -86,11 +97,13 @@ class FieldResults
      * @param  array<string, mixed>  $settings
      * @param  list<int>  $order
      * @param  Collection<int, Attempt>  $attempts
+     * @param  list<int>  $absent  ranked (as DNS) but left out of the competition order
      * @return array<string, mixed>
      */
-    public function standings(array $settings, array $order, Collection $attempts): array
+    public function standings(array $settings, array $order, Collection $attempts, array $absent = []): array
     {
         $attempts = $attempts->reject(fn (Attempt $attempt) => $attempt->result === Attempt::VOID);
+        $present = array_values(array_diff($order, $absent));
 
         if ($settings['kind'] === FieldSettings::VERTICAL) {
             $records = array_fill_keys($order, []);
@@ -100,7 +113,7 @@ class FieldResults
 
             return [
                 'ranking' => VerticalRanking::rank($settings['heights'], $records, $settings['jump_off']),
-                'order' => VerticalOrder::plan($order, $settings['heights'], $records),
+                'order' => VerticalOrder::plan($present, $settings['heights'], $records),
             ];
         }
 
@@ -120,7 +133,7 @@ class FieldResults
             $series[$key] = $list;
         }
 
-        $plan = HorizontalOrder::plan($order, $series, $settings['rounds'], $settings['cut'], $settings['finalists']);
+        $plan = HorizontalOrder::plan($present, $series, $settings['rounds'], $settings['cut'], $settings['finalists']);
 
         return [
             'ranking' => HorizontalRanking::rank($series),

@@ -92,6 +92,9 @@ performances    uuid UNIQUE, unit_id, start_position_id, status (ok|dns|dnf|dq|.
                 dq_rule, warned, time_ms (manual or photo time), version, supersedes_id,
                 superseded_at, entered_by, client_id
                 UNIQUE (unit_id, start_position_id, version)
+call_room_checks unit_id, start_position_id, checked_in_at, checked_by, bib_ok, notes
+                UNIQUE (unit_id, start_position_id); a row means "checked in",
+                undoing the check-in deletes it (attendance, not a result)
 ```
 
 ### Displays
@@ -146,7 +149,6 @@ access_scans      uuid UNIQUE, credential_id, gate_id, device_id, direction (in|
                   decision (allow|deny), reason, scanned_at, synced_at          -- high volume
 zone_presence     credential_id, zone, entered_at, exited_at                     -- headcount
 staff_attendance  user_id, event_id, clock_in_at, clock_out_at, role, gate_id
-call_room_checks  unit_id, start_position_id, checked_in_at, checked_by, bib_ok, notes
 ticket_types      event_id, name, price, quantity, sales_from, sales_to, zones JSON
 ticket_orders     uuid UNIQUE, event_id, buyer_name, buyer_phone, channel (box_office|online),
                   total, payment_method, payment_ref, status, sold_by, shift_id

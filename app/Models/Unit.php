@@ -63,6 +63,14 @@ class Unit extends Model
     }
 
     /**
+     * @return HasMany<CallRoomCheck, $this>
+     */
+    public function callRoomChecks(): HasMany
+    {
+        return $this->hasMany(CallRoomCheck::class);
+    }
+
+    /**
      * @return HasMany<Performance, $this>
      */
     public function performances(): HasMany

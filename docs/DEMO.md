@@ -22,15 +22,16 @@ school codes start with `DEMO-`, and the emails end in `@demo.arena.test`.
 
 ## The demo sign-ins
 
-| Sign in as                                   | Role           | What they see                                  |
-| -------------------------------------------- | -------------- | ---------------------------------------------- |
-| `director@demo.arena.test`                   | Meet Director  | Everything, and the Publish button             |
-| `starter@demo.arena.test`                    | Starter        | Track pads: START and RECALL                   |
-| `timekeeper1@demo.arena.test` (also 2 and 3) | Timekeeper     | Track pads: a watch per lane                   |
-| `referee@demo.arena.test`                    | Track Referee  | The timing desk and the results desk for track |
-| `judge@demo.arena.test`                      | Field Judge    | The field judge pad                            |
-| `field-referee@demo.arena.test`              | Field Referee  | The field pad and the results desk for field   |
-| `jury@demo.arena.test`                       | Jury of Appeal | Protests on the results desk                   |
+| Sign in as                                   | Role              | What they see                                  |
+| -------------------------------------------- | ----------------- | ---------------------------------------------- |
+| `director@demo.arena.test`                   | Meet Director     | Everything, and the Publish button             |
+| `starter@demo.arena.test`                    | Starter           | Track pads: START and RECALL                   |
+| `timekeeper1@demo.arena.test` (also 2 and 3) | Timekeeper        | Track pads: a watch per lane                   |
+| `referee@demo.arena.test`                    | Track Referee     | The timing desk and the results desk for track |
+| `steward@demo.arena.test`                    | Call Room Steward | The call room: check athletes in               |
+| `judge@demo.arena.test`                      | Field Judge       | The field judge pad                            |
+| `field-referee@demo.arena.test`              | Field Referee     | The field pad and the results desk for field   |
+| `jury@demo.arena.test`                       | Jury of Appeal    | Protests on the results desk                   |
 
 Use a different browser, or a private window, for each person signed in at
 the same time on one computer. Phones on the same Wi-Fi can open the PC's
@@ -61,9 +62,19 @@ A few details are built in on purpose so you can see the rules at work:
 - The Boys 200 m wind is **+2.4 m/s**, so it is marked wind-assisted.
 - The Girls 400 m has a **DQ in lane 3**. That is what the protest is about.
 
-## A 15-minute walkthrough for an audience
+## A 20-minute walkthrough for an audience
 
-### 1. Run a race with three phones (Girls 100 m)
+### 1. The call room (Girls 100 m)
+
+1. Sign in as the steward and open **Call room**. Pick the **Girls 100 m**
+   and press **Open the call room**.
+2. Tap each runner to check them in, but leave one out. Tap the note icon on
+   a checked-in runner to flag a bib problem.
+3. Press **Close the call room**. The dialog lists who is missing; confirm,
+   and they are marked DNS on the timing desk. **Reopen for a latecomer**
+   takes the DNS back.
+
+### 2. Run a race with three phones (Girls 100 m)
 
 1. **Phone A:** sign in as the starter. Open **Track pads**, find the Girls
    100 m and press **Starter**.
@@ -78,7 +89,7 @@ A few details are built in on purpose so you can see the rules at work:
    lanes, add the wind, and press **Confirm times**. The heat becomes
    _Provisional_.
 
-### 2. Sign it off (results desk)
+### 3. Sign it off (results desk)
 
 1. Still as the referee, open **Results desk**. The heat is under _Needs
    sign-off_. Open it and press **Sign**. It turns _Official_, and a
@@ -87,19 +98,19 @@ A few details are built in on purpose so you can see the rules at work:
    protest there with a note, or the referee can close the window early.
    When the window runs out, the result becomes _Final_ by itself.
 
-### 3. A protest (Girls 400 m)
+### 4. A protest (Girls 400 m)
 
 1. Sign in as the jury and open the **Girls 400 m**. It is _Under
    protest_, with the note that was lodged.
 2. Press **Decide protest**, write the ruling and confirm. It turns _Final_.
 
-### 4. Publish (Boys 400 m)
+### 5. Publish (Boys 400 m)
 
 1. Sign in as the director and open the **Boys 400 m** (_Final_).
 2. Press **Publish**. Then open the **Girls 800 m** to show a published
    result, with its full record of who did what and when.
 
-### 5. Field events (Long jump and Shot put)
+### 6. Field events (Long jump and Shot put)
 
 1. Sign in as the judge, open **Judge pad**, and pick the **Girls Long
    jump**. Tap a mark, a foul (X) or a pass for each athlete in turn. The
@@ -110,7 +121,7 @@ A few details are built in on purpose so you can see the rules at work:
 3. Sign in as the field referee and sign the **Girls Shot put** on the
    results desk.
 
-### 6. Scoreboards and the public page
+### 7. Scoreboards and the public page
 
 1. Sign in as the director and open **Broadcast console**. Press **Add a
    screen**, give it a name and a size, then open its link (the arrow
